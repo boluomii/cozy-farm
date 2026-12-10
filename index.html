@@ -1,0 +1,4970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#f4e7cf" />
+<title>暖阳农场 · 治愈系像素种田</title>
+<style>
+/* =========================================================================
+ * style.css —— 界面样式
+ * 走「纸质 + 木框」的治愈系风格：圆角、硬阴影、暖色。
+ * ========================================================================= */
+
+:root {
+  --paper: #fff8ea;
+  --paper2: #f3e6cd;
+  --ink: #4a3a2a;
+  --ink-soft: #8b7860;
+  --green: #6fa84f;
+  --green-dark: #4f7d38;
+  --line: #d8c4a0;
+  --shadow: #e0cdaa;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 500px at 50% -10%, #fff3d8 0%, transparent 65%),
+    repeating-linear-gradient(45deg, #f7ecd6 0 14px, #f4e7cf 14px 28px);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 14px 14px 30px;
+}
+
+/* ---------------- 顶栏 ---------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--shadow);
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.chip b { color: var(--ink); font-size: 14px; }
+
+.season-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #b9e08f, #8ecb63);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0,0,0,.15);
+}
+
+.chip.clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: .5px;
+}
+
+.chip.coins b { color: #b5822b; font-size: 15px; }
+
+.coin-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe07a, #e8b93c 60%, #c99a2e);
+  box-shadow: inset 0 0 0 1.5px #b8862a;
+}
+
+.chip.lv { gap: 8px; }
+
+.xpbar {
+  display: block;
+  width: 64px; height: 7px;
+  background: #e6d8bd;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.xpbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #9ed47a, #6fa84f);
+  transition: width .3s ease;
+}
+
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--shadow);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform .08s;
+}
+
+.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+
+/* ---------------- 布局 ---------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+/* ---------------- 农场舞台 ---------------- */
+
+.stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #8cc96f;
+  border: 3px solid #6b5138;
+  box-shadow: 0 6px 0 #cbb08a, 0 14px 30px -16px rgba(90, 60, 30, .6);
+  line-height: 0;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------------- 提示条 ---------------- */
+
+.toasts {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 6;
+  pointer-events: none;
+  width: max-content;
+  max-width: 94%;
+}
+
+.toast {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(58, 43, 30, .92);
+  color: #fff8ea;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0,0,0,.2);
+  animation: toastIn .26s ease-out;
+}
+
+.toast.good { background: rgba(79, 125, 56, .95); }
+.toast.gold { background: rgba(184, 132, 38, .96); }
+.toast.warn { background: rgba(170, 78, 56, .95); }
+.toast.quest { background: rgba(118, 88, 186, .95); }
+.toast.out { animation: toastOut .3s ease-in forwards; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-6px) scale(.95); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+/* 飘字（收获 +26 金币 之类） */
+.float-text {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 6px rgba(0,0,0,.25);
+  pointer-events: none;
+  z-index: 5;
+  white-space: nowrap;
+  animation: floatUp 1.2s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
+  18% { opacity: 1; transform: translate(-50%, -70%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
+}
+
+/* 悬停提示 */
+.tooltip {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 230px;
+  padding: 8px 11px;
+  background: rgba(46, 34, 24, .95);
+  color: #f7eedb;
+  border-radius: 9px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  pointer-events: none;
+}
+
+.tooltip b { color: #ffe07a; font-size: 12.5px; }
+.tooltip span { color: #e2d6c0; }
+.tooltip.hidden { display: none; }
+
+/* ---------------- 种子条 ---------------- */
+
+.seedbar {
+  display: flex;
+  gap: 6px;
+  padding: 9px 0 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.seedbar.hidden { display: none; }
+
+.seed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 2px 0 var(--shadow);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: transform .08s;
+}
+
+.seed-chip:hover { transform: translateY(-1px); }
+.seed-chip.active { border-color: var(--green); background: #eef7e2; box-shadow: 0 2px 0 #b9d79a; }
+.seed-chip.empty { opacity: .5; }
+.seed-chip b { color: var(--ink-soft); font-size: 11px; }
+
+/* ---------------- 工具栏 ---------------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.tool {
+  position: relative;
+  width: 66px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--shadow);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform .08s, box-shadow .08s;
+}
+
+.tool:hover { transform: translateY(-2px); }
+.tool:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.tool.active { border-color: var(--green); background: #eef7e2; box-shadow: 0 3px 0 #b9d79a; }
+
+.tool-name { font-size: 11px; color: var(--ink); line-height: 1; }
+.tool-key {
+  position: absolute;
+  top: 3px; right: 5px;
+  font-size: 9px;
+  font-style: normal;
+  color: #bda98b;
+}
+
+/* ---------------- 底部按钮 ---------------- */
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn {
+  flex: 1;
+  padding: 11px 8px;
+  border-radius: 11px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--shadow);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .08s;
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+
+/* ---------------- 侧栏 ---------------- */
+
+.side { display: flex; flex-direction: column; gap: 12px; }
+
+.panel {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 11px;
+  box-shadow: 0 4px 0 var(--shadow);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6b5138;
+}
+
+.panel-head span { font-size: 10.5px; font-weight: 400; color: var(--ink-soft); }
+
+.empty {
+  margin: 6px 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #a89578;
+  text-align: center;
+}
+
+/* 任务 */
+
+.quest { padding: 6px 0; border-bottom: 1px dashed #f0e5cc; }
+.quest:last-child { border-bottom: 0; }
+.quest.done { opacity: .5; }
+.quest.done .quest-text { text-decoration: line-through; }
+
+.quest-top { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+.quest-text { color: var(--ink); line-height: 1.5; }
+.quest-reward { color: #b5822b; font-weight: 700; font-size: 11px; white-space: nowrap; }
+
+.bar {
+  height: 6px;
+  margin: 5px 0 3px;
+  border-radius: 3px;
+  background: #eaddc2;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #9ed47a, #6fa84f);
+  transition: width .35s ease;
+}
+
+.bar.small { height: 5px; margin: 4px 0 0; }
+
+.quest-num { font-size: 10px; color: #a89578; text-align: right; }
+
+/* 作物列表 */
+
+.crop-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 4px;
+  border-bottom: 1px dashed #f0e5cc;
+}
+
+.crop-row:last-child { border-bottom: 0; }
+.crop-row.ready { background: #fff6d8; border-radius: 7px; }
+
+.crop-mid { flex: 1; min-width: 0; }
+
+.crop-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.crop-stage { font-size: 10px; color: #a89578; white-space: nowrap; }
+.crop-row.ready .crop-stage { color: #c08a20; font-weight: 700; }
+
+.crop-flags { display: flex; gap: 2px; flex-shrink: 0; }
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px; height: 15px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.flag.wet { background: #6fb7cf; }
+.flag.fert { background: #c9a24a; }
+.flag.bad { background: #c9685a; }
+
+.tip-panel p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: #8b7860;
+}
+
+/* ---------------- 弹窗 ---------------- */
+
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-root.hidden { display: none; }
+
+.modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(46, 34, 22, .45);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-height: min(82vh, 660px);
+  background: var(--paper);
+  border: 3px solid #6b5138;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 0 rgba(107, 81, 56, .18), 0 22px 50px -20px rgba(60, 40, 20, .7);
+  animation: pop .18s ease-out;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  background: #f7edd8;
+  border-bottom: 2px solid var(--line);
+}
+
+.modal-title { flex: 1; font-size: 14px; font-weight: 700; color: #6b5138; }
+
+.modal-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b5822b;
+}
+
+.modal-x {
+  width: 27px; height: 27px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tabs { display: flex; gap: 4px; padding: 9px 13px 0; }
+
+.tab {
+  flex: 1;
+  padding: 7px 0;
+  border: 2px solid var(--line);
+  border-bottom: none;
+  border-radius: 9px 9px 0 0;
+  background: #f0e5cd;
+  color: #8b7860;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  border-color: #c9ad84;
+}
+
+.modal-body { padding: 10px 13px 16px; overflow-y: auto; }
+
+.shop-hint {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: #8b7860;
+  text-align: center;
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px dashed #eadfc6;
+}
+
+.shop-item:last-child { border-bottom: 0; }
+
+.shop-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.shop-info b { font-size: 13px; color: var(--ink); }
+.shop-info span { font-size: 11px; line-height: 1.45; color: #93805f; }
+
+.buy {
+  min-width: 60px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #8ecb63, #6fa84f);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--green-dark);
+  flex-shrink: 0;
+}
+
+.buy:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--green-dark); }
+.buy.owned { background: #ded0b4; box-shadow: 0 2px 0 #c2b092; color: #93805f; cursor: default; }
+.buy.poor { background: #e8dcc2; box-shadow: 0 2px 0 #cdbb9a; color: #a9967a; cursor: default; }
+
+.sec {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  color: #6b5138;
+  border-left: 3px solid var(--green);
+  padding-left: 7px;
+}
+
+.bag-list, .shop-list { display: flex; flex-direction: column; }
+
+.bag-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 2px;
+  border-bottom: 1px dashed #eadfc6;
+}
+
+.bag-row:last-child { border-bottom: 0; }
+
+.count { font-size: 12px; font-weight: 700; color: #8b7860; }
+
+.expand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #f2f8e8;
+  border: 2px dashed #b9d79a;
+  border-radius: 11px;
+}
+
+.expand-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.expand-info b { font-size: 13px; color: var(--ink); }
+.expand-info span { font-size: 11px; color: #7c8f60; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+.stat {
+  padding: 8px 4px;
+  background: #f7edd8;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.stat b { display: block; font-size: 16px; color: #6b5138; }
+.stat span { font-size: 10px; color: #93805f; }
+
+.danger-row { display: flex; align-items: center; gap: 10px; }
+
+.btn-grey {
+  padding: 9px 13px;
+  border: 2px solid #e0cdb0;
+  border-radius: 9px;
+  background: #fff1e0;
+  color: #b06a52;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hint { font-size: 11px; color: #a89578; }
+
+.help p { margin: 0 0 5px; font-size: 12.5px; line-height: 1.85; color: #6b5138; }
+.help p b { color: #4f7d38; }
+.help-tip { margin-top: 10px !important; font-size: 11.5px !important; color: #93805f !important; }
+
+.btn-main {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #8ecb63, #6fa84f);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--green-dark);
+}
+
+.btn-main:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--green-dark); }
+
+.ico {
+  display: inline-block;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* ---------------- 鸡舍 / 池塘弹窗 ---------------- */
+
+.coop-eggs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #fff6dd;
+  border: 2px dashed #e8cfa0;
+  border-radius: 11px;
+}
+
+.egg-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.egg-info b { font-size: 13px; color: #8b6a2a; }
+.egg-info span { font-size: 11px; color: #a08a5e; }
+
+.coop-actions { margin-top: 10px; }
+.coop-actions .btn-soft { width: 100%; }
+
+.chicken-list { display: flex; flex-direction: column; gap: 8px; }
+
+.chicken-card {
+  padding: 9px 10px;
+  background: #fffaf0;
+  border: 2px solid #ecdcbe;
+  border-radius: 11px;
+}
+
+.chicken-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.chicken-head span { font-size: 11px; color: #a89578; }
+
+.chicken-tags { display: flex; gap: 5px; margin: 6px 0 8px; }
+
+.tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #eee2c9;
+  color: #8b7860;
+}
+
+.tag.ok { background: #e2f2d2; color: #5c8a3c; }
+.tag.hero { background: #dbe6ff; color: #3f62a8; }
+
+.chicken-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.mini {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 2px solid #e6d5b4;
+  background: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  color: #6b5138;
+  cursor: pointer;
+}
+
+.mini:hover { background: #fdf3e0; }
+.mini:disabled { opacity: .45; cursor: default; }
+.mini.danger { border-color: #e6b8b0; color: #b0523f; }
+
+.btn-soft {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 2px solid #e0cdb0;
+  background: #fff8ec;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b5138;
+  cursor: pointer;
+}
+
+.btn-soft:active { transform: translateY(1px); }
+
+.pond-actions { display: flex; gap: 8px; margin-top: 12px; }
+.pond-actions .btn-soft { flex: 1; }
+.buy.wide { flex: 1; padding: 9px; }
+
+/* 工具栏上的道具数量角标 */
+.tool-badge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  display: none;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #d83a52;
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+}
+
+/* 钓鱼咬钩提示 */
+.fish-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(216, 67, 58, .95);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  pointer-events: none;
+  z-index: 7;
+  animation: fishPulse .5s infinite alternate;
+}
+
+.fish-prompt.hidden { display: none; }
+.fish-prompt b { margin-right: 3px; }
+
+@keyframes fishPulse {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.06); }
+}
+
+/* 出售页 */
+.sell-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  margin-bottom: 4px;
+  background: #f2f8e8;
+  border: 2px dashed #b9d79a;
+  border-radius: 11px;
+}
+
+.sell-sum { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sell-sum b { font-size: 13px; color: #4f7d38; }
+.sell-sum span { font-size: 11px; color: #7c8f60; }
+
+.cnt { font-style: normal; color: #b5822b; font-size: 12px; }
+
+.buy.soft {
+  background: #fff8ec;
+  color: #6b5138;
+  border: 2px solid #e0cdb0;
+  box-shadow: 0 2px 0 #d9c6a8;
+  min-width: 52px;
+}
+
+.buy.soft:active { transform: translateY(1px); box-shadow: 0 1px 0 #d9c6a8; }
+
+.shop-item .buy + .buy { margin-left: 4px; }
+
+.bug-box { margin-top: 8px; background: #f4f0ff; border-color: #d8cdf0; }
+.bug-box .egg-info b { color: #5c4a8a; }
+.bug-box .egg-info span { color: #8a7ea8; }
+
+/* 小屏微调 */
+@media (max-width: 520px) {
+  .app { padding: 10px 10px 24px; }
+  .chip { height: 30px; font-size: 11px; padding: 0 8px; }
+  .xpbar { width: 46px; }
+  .tool { width: 58px; height: 64px; }
+  .tool-name { font-size: 10px; }
+  .modal { max-height: 86vh; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="hud-left">
+      <div class="chip">
+        <span class="season-icon" id="hudSeason">春</span>
+        <span>第 <b id="hudDay">1</b> 天</span>
+      </div>
+      <div class="chip weather">
+        <canvas id="icoWeather" width="20" height="20"></canvas>
+        <span id="hudWeatherText">晴</span>
+      </div>
+      <div class="chip clock" id="hudClock">06:00</div>
+    </div>
+
+    <div class="hud-right">
+      <div class="chip coins">
+        <span class="coin-dot"></span><b id="hudCoins">80</b>
+      </div>
+      <div class="chip lv">
+        <span>Lv.<b id="hudLevel">1</b></span>
+        <span class="xpbar"><i id="hudXp"></i></span>
+      </div>
+      <button class="icon-btn" id="btnSound" title="音效开关">♪</button>
+      <button class="icon-btn" id="btnHelp" title="玩法说明">?</button>
+    </div>
+  </header>
+
+  <!-- ================= 主区域 ================= -->
+  <main class="layout">
+
+    <section class="left">
+      <div class="stage" id="stage">
+        <canvas id="scene" width="320" height="200"></canvas>
+        <div class="fish-prompt hidden" id="fishPrompt"><b>！</b><span id="fishPromptText">咬钩了，点击水面收杆</span></div>
+        <div class="tooltip hidden" id="tooltip"></div>
+        <div class="toasts" id="toasts"></div>
+      </div>
+
+      <div class="seedbar hidden" id="seedbar"></div>
+      <div class="toolbar" id="toolbar"></div>
+
+      <div class="actions">
+        <button class="btn" data-modal="bag">背包</button>
+        <button class="btn" data-modal="shop">商店</button>
+        <button class="btn" data-modal="farm">农场管理</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-head">每日任务 <span id="questDay">第1天</span></div>
+        <div class="quest-list" id="questList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">作物状态</div>
+        <div class="crop-list" id="cropList"></div>
+      </div>
+
+      <div class="panel tip-panel">
+        <div class="panel-head">现在该做什么</div>
+        <p id="tipText">先用锄头把草地翻成耕地吧～</p>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+<div class="modal-root hidden" id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+ * data.js —— 游戏数据表
+ * 这里集中放「数据」，不放逻辑。想加新作物、新商品、新任务，改这一个文件就够了。
+ * ========================================================================= */
+
+/* ---------------- 存档 ---------------- */
+const SAVE_KEY = 'cozy-farm-save-v1';
+const SAVE_VERSION = 1;
+
+/* ---------------- 画面尺寸 ----------------
+ * 整个农场画在一张 320×200 的小画布上（真正的像素画尺寸），
+ * 再用 CSS 放大显示，这样才有 16-bit 的颗粒感。 */
+const VIEW_W = 320;
+const VIEW_H = 200;
+
+/* 农田网格：6 列 × 4 行，每格 16×16 像素 */
+const TILE = 16;
+const COLS = 6;
+const ROWS = 4;
+const FIELD_X = 104;   // 农田左上角在场景里的位置
+const FIELD_Y = 74;
+
+/* ---------------- 时间 ----------------
+ * 现实 1 秒 = 游戏 6 分钟（游戏里 1 小时 = 现实 10 秒）
+ * 一天从 06:00 到 24:00，正好 3 分钟走完一天 */
+const MIN_PER_SEC = 6;
+const DAY_START = 6 * 60;
+const DAY_END = 24 * 60;
+const DAYS_PER_SEASON = 7;
+const SEASONS = ['春', '夏', '秋', '冬'];
+
+/* ---------------- 作物表 ----------------
+ * growH：游戏内生长小时数（游戏 1 小时 = 现实 10 秒，所以现实分钟 = growH / 6）
+ *   radish 7h  = 1.2 分钟
+ *   carrot 12h = 2 分钟
+ *   ……
+ *   pumpkin 30h = 5 分钟（最长）
+ * 不浇水会慢一半多，勤浇水大约能快 1.6 倍 */
+const CROPS = {
+  radish:     { name: '萝卜',   price: 10, sell: 26,  growH: 7,  xp: 5,
+                desc: '长得最快的入门作物，先种它准没错',
+                leaf: '#72c25e', leafDark: '#4d9440', fruit: '#f6f1e6', fruitDark: '#d8a6b2', bud: '#f0dbe1' },
+  carrot:     { name: '胡萝卜', price: 14, sell: 40,  growH: 12, xp: 8,
+                desc: '橙色的根茎，脆甜可口',
+                leaf: '#65b455', leafDark: '#468c3b', fruit: '#ef8f42', fruitDark: '#c06426', bud: '#f5b478' },
+  tomato:     { name: '番茄',   price: 22, sell: 60,  growH: 15, xp: 12,
+                desc: '红透的果子最受欢迎',
+                leaf: '#59a94d', leafDark: '#3f8437', fruit: '#dc4f43', fruitDark: '#a9332b', bud: '#f4d64f' },
+  strawberry: { name: '草莓',   price: 28, sell: 80,  growH: 18, xp: 15,
+                desc: '有点娇气，但卖价很高',
+                leaf: '#5aa950', leafDark: '#3f8439', fruit: '#e34b56', fruitDark: '#ab2d3a', bud: '#fbe9ef' },
+  sunflower:  { name: '向日葵', price: 32, sell: 95,  growH: 21, xp: 17,
+                desc: '一直向着太阳微笑',
+                leaf: '#67b254', leafDark: '#4a8a3b', fruit: '#f5cb47', fruitDark: '#b98a17', bud: '#f7dd7a' },
+  corn:       { name: '玉米',   price: 36, sell: 115, growH: 24, xp: 20,
+                desc: '长得慢，但很实在',
+                leaf: '#66b456', leafDark: '#4b8c3f', fruit: '#f2ce55', fruitDark: '#b8931d', bud: '#e8e2a0' },
+  pumpkin:    { name: '南瓜',   price: 55, sell: 150, growH: 30, xp: 25,
+                desc: '秋日的大个头，能卖好价钱',
+                leaf: '#55a04a', leafDark: '#3c7a37', fruit: '#ea9145', fruitDark: '#b96522', bud: '#f6c48a' },
+};
+const CROP_IDS = Object.keys(CROPS);
+
+/** 作物成熟需要的现实分钟数（growH × 10 秒 ÷ 60） */
+function cropMinutes(crop) {
+  return Math.round((crop.growH * 10 / 60) * 10) / 10;
+}
+
+/* ---------------- 工具栏 ---------------- */
+const TOOLS = [
+  { id: 'hoe',    name: '锄头',   key: '1', desc: '翻土：把草地变成可以种植的耕地' },
+  { id: 'water',  name: '水壶',   key: '2', desc: '浇水：湿润的土壤能让作物长得更快' },
+  { id: 'seed',   name: '种子袋', key: '3', desc: '播种：先在下方选好种子，再点耕地' },
+  { id: 'net',    name: '捕虫网', key: '4', desc: '捉虫：点掉作物上的害虫' },
+  { id: 'sickle', name: '镰刀',   key: '5', desc: '除草：清理田地里的杂草' },
+  { id: 'fert',   name: '肥料',   key: '6', desc: '施肥：让这株作物快速长大' },
+  { id: 'gem',    name: '红宝石', key: '7', desc: '对作物使用，让它变成巨型作物（卖价 ×10）' },
+  { id: 'potion', name: '药水',   key: '8', desc: '治病：点一下生病的作物，把它治好' },
+];
+
+/* ---------------- 商店 ----------------
+ * 所有商品都在这一个数组里，group 决定它出现在商店的哪个标签页 */
+const SEED_PACK = 5;   // 一次买 5 颗种子
+
+const SHOP = [];
+
+CROP_IDS.forEach((id) => {
+  const c = CROPS[id];
+  SHOP.push({
+    id: 'seed_' + id,
+    group: 'seeds',
+    name: c.name + '种子 ×' + SEED_PACK,
+    price: c.price * SEED_PACK,
+    desc: `生长约 ${cropMinutes(c)} 分钟 · 售价 ${c.sell} · ${c.desc}`,
+    icon: 'crop:' + id,
+    effect: { type: 'seed', crop: id, qty: SEED_PACK },
+  });
+});
+
+SHOP.push(
+  { id: 'tool_water', group: 'tools', name: '铜制水壶', price: 150,
+    desc: '一次浇 3×3 的地块，湿润时间更长', icon: 'tool:water', once: true,
+    effect: { type: 'upgrade', key: 'waterLv', value: 2 } },
+
+  { id: 'tool_hoe', group: 'tools', name: '铜制锄头', price: 180,
+    desc: '一次翻 3×3 的地块，顺手把杂草也铲掉', icon: 'tool:hoe', once: true,
+    effect: { type: 'upgrade', key: 'hoeLv', value: 2 } },
+
+  { id: 'tool_sprinkler', group: 'tools', name: '清晨洒水器', price: 420,
+    desc: '每天清晨自动浇灌全部耕地，睡懒觉也不怕', icon: 'tool:sprinkler', once: true,
+    effect: { type: 'upgrade', key: 'sprinkler', value: true } },
+
+  { id: 'item_fert', group: 'tools', name: '肥料 ×3', price: 60,
+    desc: '施肥后这株作物的生长速度大幅提升（持续 6 小时）', icon: 'tool:fert',
+    effect: { type: 'fert', qty: 3 } },
+
+  { id: 'item_potion', group: 'tools', name: '药水 ×3', price: 45,
+    desc: '作物生病时喷一喷，立刻恢复生长', icon: 'tool:potion',
+    effect: { type: 'item', key: 'potions', qty: 3 } },
+
+  { id: 'item_feed', group: 'tools', name: '鸡饲料 ×5', price: 25,
+    desc: '拿去鸡舍喂鸡，喂过的鸡第二天才会下蛋', icon: 'tool:feed',
+    effect: { type: 'item', key: 'feed', qty: 5 } },
+
+  { id: 'item_fishfood', group: 'tools', name: '鱼食 ×5', price: 30,
+    desc: '撒进池塘能吸引鱼群，池子里的鱼越多越好钓', icon: 'tool:fishfood',
+    effect: { type: 'item', key: 'fishfood', qty: 5 } },
+
+  { id: 'item_chick', group: 'tools', name: '小鸡 ×1', price: 120,
+    desc: '鸡舍空了就买一只，养满 7 天也能做成烤鸡', icon: 'chicken:chick',
+    effect: { type: 'chicken' } },
+);
+
+/* ---------------- 装饰物 ---------------- */
+const DECOR = {
+  bench:     { name: '木长椅', price: 110, x: 148, y: 176, desc: '午后小憩的好地方' },
+  flowerbed: { name: '花圃',   price: 90,  x: 32,  y: 178, desc: '花朵会引来更多蝴蝶' },
+  lantern:   { name: '石灯笼', price: 80,  x: 220, y: 162, desc: '夜里会亮起暖黄色的光' },
+  scarecrow: { name: '稻草人', price: 160, x: 226, y: 96,  desc: '守护田地，害虫少了一半' },
+};
+
+Object.keys(DECOR).forEach((k) => {
+  const d = DECOR[k];
+  SHOP.push({
+    id: 'decor_' + k, group: 'decor', name: d.name, price: d.price,
+    desc: d.desc, icon: 'decor:' + k, once: true,
+    effect: { type: 'decor', id: k },
+  });
+});
+
+/* ---------------- 农田扩建 ----------------
+ * 每买一次，可用地块数量增加，农田向四周长出来 */
+const EXPANSIONS = [
+  { need: 12, price: 150, label: '东侧农田' },
+  { need: 18, price: 280, label: '南侧农田' },
+  { need: 24, price: 450, label: '整片农场' },
+];
+
+EXPANSIONS.forEach((e, i) => {
+  SHOP.push({
+    id: 'farm_' + i, group: 'farm',
+    name: `扩建农田 · ${e.label}`,
+    price: e.price,
+    desc: `可种植地块增加到 ${e.need} 块`,
+    icon: 'tool:hoe',
+    effect: { type: 'expand', index: i },
+  });
+});
+
+/* ---------------- 每日任务池 ---------------- */
+const QUEST_POOL = [
+  { id: 'water5',  text: '给 5 株作物浇水',     type: 'water',   target: 5, coins: 45, xp: 15 },
+  { id: 'pest3',   text: '捉住 3 只害虫',       type: 'pest',    target: 3, coins: 55, xp: 20 },
+  { id: 'weed3',   text: '清理 3 处杂草',       type: 'weed',    target: 3, coins: 50, xp: 18 },
+  { id: 'fert2',   text: '给 2 株作物施肥',     type: 'fert',    target: 2, coins: 40, xp: 12 },
+  { id: 'harvest5',text: '收获 5 个作物',       type: 'harvest', target: 5, coins: 60, xp: 22 },
+  { id: 'plant3',  text: '种下 3 颗种子',       type: 'plant',   target: 3, coins: 40, xp: 12 },
+  { id: 'tomato3', text: '收获 3 个番茄',       type: 'harvest', crop: 'tomato',     target: 3, coins: 70, xp: 25 },
+  { id: 'straw3',  text: '种下 3 颗草莓种子',   type: 'plant',   crop: 'strawberry', target: 3, coins: 65, xp: 22 },
+];
+
+/* ---------------- 场景布局 ----------------
+ * 这些坐标是「像素坐标」，单位就是画布上的 1 个像素 */
+const SCENE = {
+  cabin: { x: 8, y: 14, w: 76, h: 60 },
+  pond:  { x: 16, y: 120, w: 56, h: 44 },
+  fence: { x: 96, y: 66, w: 112, h: 80 },   // 农田围栏
+  coop:  { x: 78, y: 154, w: 46, h: 42 },   // 鸡舍
+  trees: [
+    { x: 110, y: 26,  s: 0.9 },
+    { x: 246, y: 16,  s: 1.0 },
+    { x: 292, y: 42,  s: 0.85 },
+    { x: 262, y: 108, s: 0.9 },
+    { x: 300, y: 150, s: 1.05 },
+    { x: 232, y: 188, s: 0.8 },
+  ],
+  // 通往农田的小路：先竖着走，再横着走到田埂门口
+  path: [
+    { x: 40, y: 70,  w: 14, h: 46 },
+    { x: 40, y: 102, w: 58, h: 14 },
+  ],
+};
+
+/* ---------------- 鸡舍 / 池塘 ---------------- */
+const EGG_PRICE = 20;      // 一个鸡蛋卖多少金币
+const ROAST_DAYS = 7;      // 养够几天可以做成烤鸡
+const ROAST_PRICE = 150;   // 烤鸡卖多少钱
+const GEM_CATCHES = 10;    // 钓满几次鱼送一颗红宝石
+const GIANT_SCALE = 3;     // 巨型作物的放大倍数（线性 3 倍 ≈ 面积 9 倍，再大就盖住整个画面了）
+const GIANT_MULT = 10;     // 巨型作物的售价倍数
+
+/* ---------------- 病虫害 / 手感 ---------------- */
+const SICK_CHANCE = 0.09;      // 每天每株作物生病的概率（下雨天更容易生病）
+const SICK_GROWTH = 0.15;      // 生病时生长速度只剩 15%
+const SICK_DAYS_TO_DIE = 2;    // 连续病这么多天会枯死
+const BUGS_PER_FEED = 3;       // 几只虫子能做一份鸡饲料
+
+</script>
+<script>
+'use strict';
+/* =========================================================================
+ * sound.js —— 用 WebAudio 现场合成的小音效
+ * 不加载任何 mp3，全部由振荡器实时生成，所以页面永远是「单机可运行」的。
+ * ========================================================================= */
+
+const Sound = (function () {
+  let ac = null;
+  let enabled = true;
+
+  function ctx() {
+    if (ac) return ac;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ac = new AC();
+    return ac;
+  }
+
+  /** 播放一串音符：notes = [[频率, 时长], ...] */
+  function notes(list, type, vol) {
+    if (!enabled) return;
+    try {
+      const a = ctx();
+      if (!a) return;
+      if (a.state === 'suspended') a.resume();
+
+      let t = a.currentTime;
+      list.forEach(([freq, dur]) => {
+        const osc = a.createOscillator();
+        const gain = a.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol || 0.05, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(a.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+        t += dur * 0.85;
+      });
+    } catch (e) { /* 静默失败，不影响游戏 */ }
+  }
+
+  const BANK = {
+    click:   () => notes([[520, 0.05]], 'sine', 0.04),
+    dig:     () => notes([[180, 0.06], [130, 0.08]], 'triangle', 0.07),
+    plant:   () => notes([[600, 0.06], [820, 0.08]], 'sine', 0.05),
+    water:   () => notes([[880, 0.05], [660, 0.05], [990, 0.07]], 'sine', 0.035),
+    harvest: () => notes([[660, 0.07], [880, 0.07], [1170, 0.12]], 'triangle', 0.06),
+    coin:    () => notes([[1320, 0.05], [1760, 0.08]], 'sine', 0.045),
+    catch:   () => notes([[420, 0.05], [900, 0.07]], 'square', 0.03),
+    error:   () => notes([[200, 0.07], [150, 0.09]], 'sawtooth', 0.03),
+    levelup: () => notes([[660, 0.09], [880, 0.09], [1100, 0.09], [1320, 0.18]], 'triangle', 0.06),
+    quest:   () => notes([[880, 0.07], [1320, 0.12]], 'sine', 0.05),
+  };
+
+  return {
+    play(name) {
+      const f = BANK[name];
+      if (f) f();
+    },
+    setEnabled(v) { enabled = !!v; },
+    isEnabled() { return enabled; },
+  };
+})();
+
+</script>
+<script>
+'use strict';
+/* =========================================================================
+ * art.js —— 全部像素画都在这里「用代码画出来」，不依赖任何图片文件
+ *
+ * 画面统一画在 320×200 的小画布上，再用 CSS 放大，所以有 16-bit 的颗粒感。
+ * 只用了 fillRect / drawImage 两种绘图操作，方便阅读和修改。
+ * ========================================================================= */
+
+const Art = (function () {
+
+  const cache = new Map();
+
+  /* ---------------------------------------------------------------
+   * 一、基础画笔
+   * --------------------------------------------------------------- */
+
+  function canvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function R(g, x, y, w, h, color) {
+    g.fillStyle = color;
+    g.fillRect(Math.round(x), Math.round(y), Math.max(0, Math.round(w)), Math.max(0, Math.round(h)));
+  }
+
+  function P(g, x, y, color) {
+    R(g, x, y, 1, 1, color);
+  }
+
+  /** 像素椭圆：逐点判断是否在椭圆内，得到带锯齿的圆 */
+  function E(g, cx, cy, rx, ry, color) {
+    if (rx <= 0 || ry <= 0) return;
+    g.fillStyle = color;
+    const x0 = Math.round(cx - rx), x1 = Math.round(cx + rx);
+    const y0 = Math.round(cy - ry), y1 = Math.round(cy + ry);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = (x + 0.5 - cx) / rx;
+        const dy = (y + 0.5 - cy) / ry;
+        if (dx * dx + dy * dy <= 1) g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  /**
+   * 一次画一组椭圆：先把所有形状放大 1 像素统描边，再统一填色。
+   * 这样只留下「外轮廓」，叶子之间不会出现一层层难看的内部黑边。
+   */
+  function shapes(g, groups, line) {
+    if (line) {
+      groups.forEach((gr) => gr.shapes.forEach((s) => E(g, s[0], s[1], s[2] + 0.9, s[3] + 0.9, line)));
+    }
+    groups.forEach((gr) => {
+      gr.shapes.forEach((s) => E(g, s[0], s[1], s[2], s[3], gr.fill));
+    });
+  }
+
+  function LINE(g, x0, y0, x1, y1, color, thick) {
+    thick = thick || 1;
+    x0 = Math.round(x0); y0 = Math.round(y0);
+    x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    g.fillStyle = color;
+    for (;;) {
+      g.fillRect(x0, y0, thick, thick);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+
+  function rng(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  /* ---------------------------------------------------------------
+   * 二、季节调色板
+   * --------------------------------------------------------------- */
+
+  const GROUND = [
+    { base: '#8cc96f', dark: '#79b85e', light: '#a6de88', tuft: '#6aa852', patch: '#84c168', path: '#cdb08a', pathDark: '#b99a72' },
+    { base: '#82c264', dark: '#6faf53', light: '#9ada79', tuft: '#5f9c47', patch: '#7aba5d', path: '#cdae86', pathDark: '#b89672' },
+    { base: '#c2bd72', dark: '#aca862', light: '#d8d38b', tuft: '#9c9450', patch: '#b9b46a', path: '#c9a97f', pathDark: '#b3926a' },
+    { base: '#dbe6e6', dark: '#c6d4d6', light: '#f2f8f8', tuft: '#b8c9cb', patch: '#d2dedf', path: '#cdbfa6', pathDark: '#b9a98f' },
+  ];
+
+  const TREE = [
+    { a: '#4f8a49', b: '#5b9a52', c: '#68ad5c', d: '#84c875', line: '#3a6b36', snow: false },
+    { a: '#4a8544', b: '#56934c', c: '#62a556', d: '#7cbf6d', line: '#356531', snow: false },
+    { a: '#c0793a', b: '#d18f45', c: '#e0a352', d: '#f0bd6d', line: '#8f5628', snow: false },
+    { a: '#8fae9a', b: '#a0bdaa', c: '#b2cdb9', d: '#cfe3d6', line: '#6e9180', snow: true },
+  ];
+
+  /* ---------------------------------------------------------------
+   * 三、场景
+   * --------------------------------------------------------------- */
+
+  function drawGround(g, season) {
+    const pal = GROUND[season];
+    R(g, 0, 0, VIEW_W, VIEW_H, pal.base);
+
+    const patch = rng(31 + season);
+    for (let i = 0; i < 26; i++) {
+      const x = patch() * VIEW_W;
+      const y = patch() * VIEW_H;
+      const rx = 14 + patch() * 26;
+      const ry = 6 + patch() * 12;
+      E(g, x, y, rx, ry, patch() < 0.5 ? pal.patch : pal.light);
+    }
+
+    const rnd = rng(1000 + season * 37);
+    for (let i = 0; i < 560; i++) {
+      const x = Math.floor(rnd() * VIEW_W);
+      const y = Math.floor(rnd() * VIEW_H);
+      const c = rnd() < 0.5 ? pal.dark : pal.light;
+      if (rnd() < 0.6) P(g, x, y, c);
+      else R(g, x, y, 2, 1, c);
+    }
+    for (let i = 0; i < 120; i++) {
+      const x = Math.floor(rnd() * VIEW_W);
+      const y = Math.floor(rnd() * VIEW_H);
+      P(g, x, y, pal.tuft);
+      P(g, x, y - 1, pal.tuft);
+      P(g, x + 2, y, pal.tuft);
+      P(g, x + 2, y - 1, pal.tuft);
+      P(g, x + 1, y - 2, pal.tuft);
+    }
+  }
+
+  function drawPath(g, season) {
+    const pal = GROUND[season];
+    const rnd = rng(77 + season);
+    SCENE.path.forEach((p) => {
+      R(g, p.x, p.y, p.w, p.h, pal.path);
+      R(g, p.x, p.y, p.w, 1, '#dcc09b');
+      R(g, p.x, p.y + p.h - 2, p.w, 2, pal.pathDark);
+      for (let i = 0; i < 30; i++) {
+        const x = p.x + Math.floor(rnd() * p.w);
+        const y = p.y + Math.floor(rnd() * p.h);
+        P(g, x, y, rnd() < 0.5 ? pal.pathDark : '#e2cbaa');
+      }
+    });
+  }
+
+  function drawPond(g) {
+    const p = SCENE.pond;
+    const cx = p.x + p.w / 2;
+    const cy = p.y + p.h / 2;
+
+    E(g, cx, cy, p.w / 2, p.h / 2, '#7cae63');
+    E(g, cx, cy, p.w / 2 - 1.5, p.h / 2 - 1.5, '#5c8f47');
+    E(g, cx, cy, p.w / 2 - 2.5, p.h / 2 - 2.5, '#4f96ab');
+    E(g, cx, cy, p.w / 2 - 5, p.h / 2 - 5, '#63b0c3');
+    E(g, cx, cy, p.w / 2 - 12, p.h / 2 - 11, '#78c3d3');
+    E(g, cx - 1, cy - 1, p.w / 2 - 18, p.h / 2 - 15, '#8ed2de');
+
+    R(g, cx - 13, cy + 6, 11, 1, 'rgba(255,255,255,0.40)');
+    R(g, cx + 2, cy - 8, 8, 1, 'rgba(255,255,255,0.32)');
+    R(g, cx - 5, cy + 11, 6, 1, 'rgba(255,255,255,0.22)');
+
+    E(g, cx + 13, cy + 8, 4, 2.4, '#5f9c47');
+    E(g, cx + 13, cy + 8, 3, 1.6, '#78b85e');
+    E(g, cx + 12.5, cy + 7.5, 1, 0.8, '#f6a0b0');
+
+    E(g, cx - 14, cy - 4, 3.4, 2, '#5f9c47');
+    E(g, cx - 14, cy - 4, 2.4, 1.3, '#78b85e');
+
+    R(g, p.x + 4, cy - 13, 1, 10, '#5e8f4a');
+    R(g, p.x + 7, cy - 16, 1, 13, '#6aa055');
+    R(g, p.x + 6, cy - 17, 3, 2, '#b0c87c');
+  }
+
+  function drawFence(g) {
+    const f = SCENE.fence;
+    const wood = '#c08f5c', dark = '#8a6238', light = '#d4a570';
+
+    const rail = (x, y, w, h) => {
+      R(g, x, y, w, h, wood);
+      R(g, x, y, w, 1, light);
+      R(g, x, y + h - 1, w, 1, dark);
+    };
+    const post = (x, y) => {
+      R(g, x - 1, y, 4, 12, dark);
+      R(g, x - 1, y, 3, 11, wood);
+      R(g, x - 1, y, 1, 11, light);
+    };
+
+    // 下沿两道横栏 + 立柱（顶部的那一半交给 fenceFront，画在作物之后）
+    rail(f.x, f.y + f.h - 6, f.w, 3);
+    rail(f.x, f.y + f.h - 13, f.w, 3);
+
+    const gateTop = 99, gateBottom = 121;
+    const vrail = (x, y, h) => {
+      R(g, x, y, 3, h, wood);
+      R(g, x, y, 1, h, light);
+      R(g, x + 2, y, 1, h, dark);
+    };
+    vrail(f.x, f.y, gateTop - f.y);
+    vrail(f.x, gateBottom, f.y + f.h - gateBottom);
+    vrail(f.x + f.w - 3, f.y, f.h);
+
+    for (let x = f.x; x <= f.x + f.w; x += 16) post(x, f.y + f.h - 12);
+  }
+
+  /** 栅栏上沿：在作物之后画，这样高的作物不会「穿过」栏杆 */
+  function fenceFront(g) {
+    const f = SCENE.fence;
+    const wood = '#c08f5c', dark = '#8a6238', light = '#d4a570';
+
+    const rail = (x, y, w, h) => {
+      R(g, x, y, w, h, wood);
+      R(g, x, y, w, 1, light);
+      R(g, x, y + h - 1, w, 1, dark);
+    };
+    const post = (x, y) => {
+      R(g, x - 1, y, 4, 12, dark);
+      R(g, x - 1, y, 3, 11, wood);
+      R(g, x - 1, y, 1, 11, light);
+    };
+
+    rail(f.x, f.y + 2, f.w, 3);
+    rail(f.x, f.y + 9, f.w, 3);
+    for (let x = f.x; x <= f.x + f.w; x += 16) post(x, f.y - 2);
+    // 左右两角补一下，遮住接缝
+    post(f.x, f.y - 2);
+    post(f.x + f.w, f.y - 2);
+  }
+
+  function drawCabin(g) {
+    const c = SCENE.cabin;
+
+    E(g, c.x + c.w / 2, c.y + c.h - 1, c.w / 2 + 2, 6, 'rgba(50,38,26,0.13)');
+
+    R(g, c.x + 6, 34, 64, 40, '#f4e5cb');
+    R(g, c.x + 6, 34, 64, 2, '#fdf3e0');
+    R(g, c.x + 6, 70, 64, 4, '#ddc6a2');
+    R(g, c.x + 6, 34, 2, 40, '#d8bd94');
+    R(g, c.x + 68, 34, 2, 40, '#d8bd94');
+    for (let y = 40; y < 70; y += 8) R(g, c.x + 8, y, 60, 1, '#e9d7b6');
+
+    R(g, 4, 10, 84, 26, '#cf6b52');
+    R(g, 4, 10, 84, 3, '#e69176');
+    R(g, 4, 33, 84, 4, '#9e4335');
+    for (let y = 16; y < 33; y += 5) R(g, 6, y, 80, 1, '#b95a45');
+    R(g, 9, 37, 74, 3, 'rgba(120,80,50,0.18)');
+
+    R(g, 62, 2, 12, 12, '#c08a72');
+    R(g, 62, 2, 2, 12, '#d3a08a');
+    R(g, 61, 1, 14, 3, '#9b6b55');
+
+    R(g, 38, 47, 16, 27, '#8a5a34');
+    R(g, 38, 47, 16, 2, '#6b4326');
+    R(g, 45, 47, 1, 27, '#7a4d2c');
+    R(g, 39, 49, 5, 23, '#98663c');
+    P(g, 50, 61, '#e8c76a');
+    P(g, 50, 62, '#c9a54e');
+
+    [18, 60].forEach((wx) => {
+      R(g, wx - 1, 43, 14, 13, '#7d5733');
+      R(g, wx, 44, 12, 11, '#a6d6e6');
+      R(g, wx, 44, 12, 3, '#cfeaf4');
+      R(g, wx + 5, 44, 1, 11, '#7d5733');
+      R(g, wx, 49, 12, 1, '#7d5733');
+    });
+
+    R(g, 16, 57, 17, 4, '#a97c4e');
+    R(g, 16, 57, 17, 1, '#c49a68');
+    P(g, 19, 55, '#e86f7c'); P(g, 23, 56, '#f2c53d'); P(g, 28, 55, '#e8a0c0');
+    R(g, 58, 57, 17, 4, '#a97c4e');
+    R(g, 58, 57, 17, 1, '#c49a68');
+    P(g, 61, 55, '#f2c53d'); P(g, 66, 56, '#e86f7c'); P(g, 71, 55, '#c8a0e8');
+
+    R(g, 33, 72, 24, 4, '#dcc7a4');
+    R(g, 33, 72, 24, 1, '#efdfc0');
+    R(g, 30, 75, 30, 2, '#c9b490');
+  }
+
+  function drawTree(g, t, season) {
+    const s = t.s || 1;
+    const x = t.x, y = t.y;
+    const p = TREE[season];
+    const trunkH = 15 * s;
+
+    E(g, x, y + 1, 14 * s, 4.5 * s, 'rgba(45,65,35,0.16)');
+
+    R(g, x - 2 * s, y - trunkH, 4 * s, trunkH + 1, '#8a6242');
+    R(g, x - 2 * s, y - trunkH, 1.5 * s, trunkH + 1, '#6d4a30');
+    R(g, x + 1 * s, y - trunkH, 1 * s, trunkH, '#a17850');
+
+    shapes(g, [{
+      fill: p.a,
+      shapes: [
+        [x, y - trunkH - 8 * s, 13 * s, 11 * s],
+        [x - 7 * s, y - trunkH - 3 * s, 8 * s, 7 * s],
+        [x + 7 * s, y - trunkH - 2 * s, 7 * s, 6 * s],
+      ],
+    }], p.line);
+
+    E(g, x - 3 * s, y - trunkH - 12 * s, 7 * s, 5.5 * s, p.c);
+    E(g, x - 5 * s, y - trunkH - 13 * s, 4 * s, 3 * s, p.d);
+    E(g, x + 6 * s, y - trunkH - 5 * s, 4 * s, 3 * s, p.c);
+
+    if (p.snow) {
+      E(g, x - 2 * s, y - trunkH - 16 * s, 9 * s, 3.5 * s, '#ffffff');
+      E(g, x + 7 * s, y - trunkH - 6 * s, 6 * s, 2.5 * s, '#f6fbfb');
+    }
+  }
+
+  /** 把画布按整数倍放大（巨型作物用），内部还是逐像素画，放大后依然是像素风 */
+  function scaledCtx(g, s) {
+    return {
+      set fillStyle(v) { g.fillStyle = v; },
+      get fillStyle() { return g.fillStyle; },
+      fillRect(x, y, w, h) { g.fillRect(x * s, y * s, w * s, h * s); },
+    };
+  }
+
+  function drawCoop(g) {
+    const c = SCENE.coop;
+    const x = c.x, y = c.y, w = c.w, h = c.h;
+
+    E(g, x + w / 2, y + h - 1, w / 2 + 2, 5, 'rgba(50,38,26,0.16)');
+
+    // 屋身
+    R(g, x + 4, y + 17, w - 8, h - 18, '#c08f5c');
+    R(g, x + 4, y + 17, w - 8, 2, '#d4a570');
+    for (let i = 7; i < w - 10; i += 7) R(g, x + 4 + i, y + 19, 1, h - 21, '#a87b4a');
+
+    // 屋顶
+    R(g, x, y + 6, w, 12, '#b4553f');
+    R(g, x, y + 6, w, 3, '#d1705a');
+    R(g, x - 2, y + 17, w + 4, 3, '#8f4130');
+    for (let i = 5; i < w; i += 6) R(g, x + i, y + 9, 1, 8, '#a14a37');
+
+    // 门洞 + 稻草
+    R(g, x + 16, y + 22, 14, 18, '#5b3d26');
+    R(g, x + 17, y + 22, 12, 3, '#4a3120');
+    R(g, x + 17, y + 37, 12, 2, '#d9c37a');
+
+    // 门洞里探出一只小鸡
+    R(g, x + 20, y + 27, 7, 5, '#fdf8ee');
+    P(g, x + 21, y + 28, '#3a3a3a');
+    P(g, x + 26, y + 28, '#3a3a3a');
+    P(g, x + 23, y + 30, '#e8a33a');
+    P(g, x + 22, y + 25, '#d84a3f');
+    P(g, x + 23, y + 25, '#d84a3f');
+
+    // 小窗
+    R(g, x + 7, y + 23, 6, 6, '#ffd9a0');
+    R(g, x + 7, y + 23, 6, 1, '#fff3d4');
+
+    // 门前的石阶
+    R(g, x + 13, y + 40, 20, 3, '#b9a78a');
+    R(g, x + 13, y + 40, 20, 1, '#cbb99a');
+
+    // 栖木
+    R(g, x + w - 11, y + 30, 9, 2, '#8a6238');
+    R(g, x + w - 11, y + 32, 2, 7, '#8a6238');
+  }
+
+  /** 鸡舍顶上的鸡蛋气泡 */
+  function drawEggBubble(g, x, y, t) {
+    const bob = Math.sin(t * 3) * 1.2;
+    shapes(g, [{ fill: '#fdf6e6', shapes: [[x, y + bob, 2.8, 3.6]] }], '#c9b48e');
+    P(g, x - 1, y - 2 + bob, 'rgba(255,255,255,0.9)');
+    P(g, x, y - 3 + bob, 'rgba(255,255,255,0.7)');
+  }
+
+  function drawDecorStatic(g, id) {
+    const d = DECOR[id];
+
+    if (id === 'bench') {
+      E(g, d.x, d.y + 5, 13, 2.5, 'rgba(45,65,35,0.14)');
+      R(g, d.x - 12, d.y - 2, 24, 4, '#c08f5c');
+      R(g, d.x - 12, d.y - 2, 24, 1, '#d6a874');
+      R(g, d.x - 12, d.y + 2, 24, 1, '#9c7043');
+      R(g, d.x - 12, d.y - 11, 24, 3, '#c08f5c');
+      R(g, d.x - 12, d.y - 11, 24, 1, '#d6a874');
+      R(g, d.x - 10, d.y - 9, 2, 8, '#a87b4a');
+      R(g, d.x + 8, d.y - 9, 2, 8, '#a87b4a');
+      R(g, d.x - 10, d.y + 2, 3, 5, '#8a6238');
+      R(g, d.x + 7, d.y + 2, 3, 5, '#8a6238');
+    }
+
+    if (id === 'flowerbed') {
+      E(g, d.x, d.y + 1, 16, 5.5, '#a9835c');
+      E(g, d.x, d.y + 1, 13, 4, '#8f6a45');
+      const cols = ['#e86f7c', '#f2c53d', '#e8a0c0', '#c8a0e8', '#f6f1e6'];
+      for (let i = 0; i < 10; i++) {
+        const fx = d.x - 12 + i * 2.6;
+        const fy = d.y - 1 - (i % 3);
+        R(g, fx, fy, 1, 4, '#4b8f42');
+        P(g, fx - 1, fy - 1, cols[i % cols.length]);
+        P(g, fx + 1, fy - 1, cols[i % cols.length]);
+        P(g, fx, fy - 2, cols[(i + 2) % cols.length]);
+      }
+    }
+
+    if (id === 'lantern') {
+      E(g, d.x, d.y + 8, 8, 2.5, 'rgba(45,50,35,0.16)');
+      R(g, d.x - 4, d.y - 1, 9, 9, '#bdb6a6');
+      R(g, d.x - 4, d.y - 1, 1, 9, '#d3ccbd');
+      R(g, d.x + 4, d.y - 1, 1, 9, '#a39d8e');
+      R(g, d.x - 6, d.y - 6, 13, 5, '#8f8a7c');
+      R(g, d.x - 6, d.y - 6, 13, 1, '#a8a294');
+      R(g, d.x - 2, d.y + 1, 5, 5, '#ffd9a0');
+      R(g, d.x - 2, d.y + 1, 5, 1, '#fff3d4');
+      R(g, d.x - 7, d.y + 8, 15, 2, '#a39d8e');
+    }
+
+    if (id === 'scarecrow') {
+      E(g, d.x, d.y + 12, 7, 2, 'rgba(45,65,35,0.15)');
+      R(g, d.x - 1, d.y - 10, 2, 24, '#8a6242');
+      R(g, d.x - 8, d.y - 5, 17, 2, '#8a6242');
+      R(g, d.x - 11, d.y - 5, 3, 2, '#d9c37a');
+      R(g, d.x + 9, d.y - 5, 3, 2, '#d9c37a');
+      R(g, d.x - 6, d.y - 4, 13, 9, '#c76a5c');
+      R(g, d.x - 6, d.y - 4, 13, 1, '#dc8375');
+      shapes(g, [{ fill: '#efdcb4', shapes: [[d.x, d.y - 12, 5, 5]] }], '#b99a6a');
+      P(g, d.x - 2, d.y - 13, '#5b4636');
+      P(g, d.x + 2, d.y - 13, '#5b4636');
+      R(g, d.x - 1, d.y - 10, 3, 1, '#a8603c');
+      R(g, d.x - 8, d.y - 19, 17, 4, '#d1a94f');
+      R(g, d.x - 8, d.y - 19, 17, 1, '#e3c06a');
+      R(g, d.x - 4, d.y - 22, 9, 4, '#d1a94f');
+      R(g, d.x - 4, d.y - 22, 9, 1, '#e3c06a');
+    }
+  }
+
+  function drawScatter(g, season) {
+    const rnd = rng(2024 + season * 13);
+    const cols = season === 3
+      ? ['#ffffff', '#e8eef0', '#d6e2e6']
+      : ['#f6f1e6', '#f2c53d', '#e86f7c', '#e8a0c0', '#c8a0e8'];
+
+    const blocked = (x, y) => {
+      const f = SCENE.fence;
+      if (x > f.x - 8 && x < f.x + f.w + 8 && y > f.y - 8 && y < f.y + f.h + 8) return true;
+      const p = SCENE.pond;
+      if (x > p.x - 4 && x < p.x + p.w + 4 && y > p.y - 4 && y < p.y + p.h + 4) return true;
+      const c = SCENE.cabin;
+      if (x > c.x - 2 && x < c.x + c.w + 2 && y > c.y - 2 && y < c.y + c.h + 8) return true;
+      return false;
+    };
+
+    for (let i = 0; i < 80; i++) {
+      const x = Math.floor(rnd() * VIEW_W);
+      const y = Math.floor(rnd() * VIEW_H);
+      if (blocked(x, y)) continue;
+      if (rnd() < 0.55) {
+        const col = cols[Math.floor(rnd() * cols.length)];
+        P(g, x, y, col);
+        P(g, x + 1, y, col);
+        P(g, x, y + 1, '#4b8f42');
+      } else {
+        P(g, x, y, '#b9b2a4');
+      }
+    }
+  }
+
+  function scene(season, decorList) {
+    const key = 'scene|' + season + '|' + (decorList || []).join(',');
+    if (cache.has(key)) return cache.get(key);
+
+    const c = canvas(VIEW_W, VIEW_H);
+    const g = c.getContext('2d');
+
+    drawGround(g, season);
+    drawPath(g, season);
+    drawScatter(g, season);
+    drawPond(g);
+    drawCabin(g);
+    SCENE.trees.forEach((t) => drawTree(g, t, season));
+    drawCoop(g);
+    drawFence(g);
+    (decorList || []).slice().sort((a, b) => DECOR[a].y - DECOR[b].y).forEach((id) => drawDecorStatic(g, id));
+
+    cache.set(key, c);
+    return c;
+  }
+
+  /* ---------------------------------------------------------------
+   * 四、土地格子
+   * --------------------------------------------------------------- */
+
+  function soilSprite(kind) {
+    const key = 'soil|' + kind;
+    if (cache.has(key)) return cache.get(key);
+
+    const c = canvas(TILE, TILE);
+    const g = c.getContext('2d');
+
+    if (kind === 'grass' || kind === 'locked') {
+      const base = kind === 'grass' ? '#8cc96f' : '#7cae63';
+      R(g, 0, 0, TILE, TILE, base);
+      R(g, 0, 0, TILE, 1, kind === 'grass' ? '#a6de88' : '#94c378');
+      const rnd = rng(kind === 'grass' ? 5 : 9);
+      for (let i = 0; i < 9; i++) {
+        const x = Math.floor(rnd() * 15);
+        const y = 1 + Math.floor(rnd() * 13);
+        P(g, x, y, kind === 'grass' ? '#79b85e' : '#6b9c54');
+        P(g, x + 1, y, kind === 'grass' ? '#a4dc85' : '#6b9c54');
+      }
+      if (kind === 'locked') {
+        for (let i = 0; i < TILE; i += 3) {
+          P(g, i, 0, '#dccfae');
+          P(g, i, TILE - 1, '#dccfae');
+          P(g, 0, i, '#dccfae');
+          P(g, TILE - 1, i, '#dccfae');
+        }
+      }
+    } else {
+      const wet = kind === 'wet';
+      const base = wet ? '#8a5f38' : '#b08355';
+      const dark = wet ? '#77502e' : '#9a7048';
+      const light = wet ? '#9c6e42' : '#c49668';
+
+      R(g, 0, 0, TILE, TILE, base);
+      R(g, 0, 0, TILE, 1, wet ? '#a1734a' : '#c9a070');
+
+      for (let y = 3; y < TILE; y += 5) {
+        R(g, 1, y, TILE - 2, 2, dark);
+        R(g, 1, y, TILE - 2, 1, light);
+      }
+
+      const rnd = rng(wet ? 21 : 33);
+      for (let i = 0; i < 7; i++) {
+        const x = Math.floor(rnd() * 13) + 1;
+        const y = Math.floor(rnd() * 13) + 1;
+        P(g, x, y, wet ? '#6b4525' : '#8a5f3b');
+      }
+      if (wet) {
+        R(g, 3, 4, 4, 1, 'rgba(255,255,255,0.18)');
+        R(g, 9, 10, 3, 1, 'rgba(255,255,255,0.14)');
+      }
+    }
+
+    cache.set(key, c);
+    return c;
+  }
+
+  /* ---------------------------------------------------------------
+   * 五、作物：0 种子 / 1 发芽 / 2 幼苗 / 3 成长期 / 4 成熟
+   * 每张 16×24，底部对齐格子
+   * --------------------------------------------------------------- */
+
+  const GY = 22;
+
+  /** 作物脚下的小阴影（画在土壤上，所以不放进精灵里） */
+  function cropShadow(g, x, y) {
+    E(g, x + 8, y + 15, 5.5, 1.5, 'rgba(0,0,0,0.14)');
+  }
+
+  function drawBase(g, c, size) {
+    const line = c.leafDark;
+
+    if (size === 1) {
+      R(g, 7, GY - 5, 2, 5, line);
+      R(g, 7, GY - 5, 1, 5, c.leaf);
+      shapes(g, [{ fill: c.leaf, shapes: [[4.5, GY - 6, 2.4, 1.9], [11.5, GY - 6, 2.4, 1.9]] }], line);
+    }
+
+    if (size === 2) {
+      R(g, 7, GY - 9, 2, 9, line);
+      R(g, 7, GY - 9, 1, 9, c.leaf);
+      shapes(g, [{
+        fill: c.leaf,
+        shapes: [
+          [4.5, GY - 8, 3, 2.1], [11.5, GY - 7, 3, 2.1],
+          [5, GY - 12, 2.2, 1.7], [11, GY - 11, 2.2, 1.7],
+        ],
+      }], line);
+      R(g, 8, GY - 15, 1, 2, c.bud);
+      R(g, 8, GY - 14, 2, 1, c.bud);
+    }
+
+    if (size === 3) {
+      R(g, 7, GY - 13, 2, 13, line);
+      R(g, 7, GY - 13, 1, 13, c.leaf);
+      shapes(g, [{
+        fill: c.leaf,
+        shapes: [
+          [4, GY - 7, 3.4, 2.4], [12, GY - 8, 3.4, 2.4],
+          [4.5, GY - 12, 2.8, 2], [11.5, GY - 13, 2.8, 2],
+          [8, GY - 16, 3.2, 2.8],
+        ],
+      }], line);
+      shapes(g, [{ fill: c.bud, shapes: [[8, GY - 19, 1.9, 1.9]] }], line);
+      P(g, 5, GY - 13, 'rgba(255,255,255,0.30)');
+      P(g, 11, GY - 14, 'rgba(255,255,255,0.24)');
+    }
+  }
+
+  function drawMature(g, id, c) {
+    const line = c.leafDark;
+
+    switch (id) {
+      case 'radish': {
+        R(g, 8, GY - 11, 1, 7, line);
+        shapes(g, [{
+          fill: c.leaf,
+          shapes: [
+            [5, GY - 11, 3.2, 2.4], [11, GY - 12, 3.2, 2.4],
+            [8, GY - 14, 3.2, 2.6], [4.6, GY - 15, 2.2, 1.7], [11.4, GY - 15, 2.2, 1.7],
+          ],
+        }], line);
+        shapes(g, [{ fill: c.fruit, shapes: [[8, GY - 3, 4.2, 4]] }], c.fruitDark);
+        E(g, 8, GY - 1, 3.2, 2, c.fruitDark);
+        P(g, 6, GY - 5, 'rgba(255,255,255,0.85)');
+        P(g, 7, GY - 6, 'rgba(255,255,255,0.5)');
+        break;
+      }
+
+      case 'carrot': {
+        for (let i = 0; i < 3; i++) {
+          const bx = 5 + i * 3;
+          LINE(g, bx + 1, GY - 5, bx + (i - 1) * 2, GY - 16, line);
+          for (let k = 0; k < 4; k++) {
+            P(g, bx + (i - 1) * 2 + (k % 2 ? 1 : -1), GY - 8 - k * 2.4, c.leaf);
+          }
+        }
+        shapes(g, [{ fill: c.fruit, shapes: [[8, GY - 2, 3.7, 3.5]] }], c.fruitDark);
+        E(g, 8, GY - 1, 2.4, 1.8, c.fruitDark);
+        R(g, 7, GY - 6, 4, 2, line);
+        P(g, 6, GY - 4, 'rgba(255,255,255,0.45)');
+        break;
+      }
+
+      case 'tomato': {
+        shapes(g, [{ fill: c.leaf, shapes: [[8, GY - 8, 6.2, 5]] }], line);
+        E(g, 8, GY - 9, 4.2, 2.6, c.leafDark);
+        shapes(g, [{
+          fill: c.fruit,
+          shapes: [[4.6, GY - 11, 2.4, 2.3], [11.4, GY - 10, 2.4, 2.3], [8, GY - 14, 2.4, 2.3]],
+        }], c.fruitDark);
+        P(g, 4, GY - 12, 'rgba(255,255,255,0.85)');
+        P(g, 11, GY - 11, 'rgba(255,255,255,0.85)');
+        P(g, 7, GY - 15, 'rgba(255,255,255,0.85)');
+        R(g, 7, GY - 16, 3, 1, c.leaf);
+        break;
+      }
+
+      case 'strawberry': {
+        shapes(g, [{ fill: c.leaf, shapes: [[8, GY - 5, 6.2, 3.4]] }], line);
+        E(g, 8, GY - 4, 4.2, 2.2, c.leafDark);
+        shapes(g, [{
+          fill: c.fruit,
+          shapes: [[4.6, GY - 5, 2.2, 2.4], [11.4, GY - 4, 2.2, 2.4], [8, GY - 8, 2.2, 2.4]],
+        }], c.fruitDark);
+        P(g, 3.6, GY - 6, 'rgba(255,255,255,0.9)');
+        P(g, 7, GY - 9, 'rgba(255,255,255,0.9)');
+        P(g, 10.4, GY - 5, 'rgba(255,255,255,0.9)');
+        R(g, 6.5, GY - 11, 4, 1, c.leaf);
+        R(g, 2.5, GY - 8, 4, 1, c.leaf);
+        break;
+      }
+
+      case 'sunflower': {
+        R(g, 8, GY - 15, 2, 15, line);
+        R(g, 8, GY - 15, 1, 15, '#8fbf72');
+        shapes(g, [{
+          fill: c.leaf,
+          shapes: [[3.8, GY - 8, 3.6, 2.2], [12.2, GY - 6, 3.6, 2.2], [4.2, GY - 13, 3, 1.8]],
+        }], line);
+        const pc = 8, py = GY - 18;
+        E(g, pc, py, 5.6, 5.6, c.fruitDark);
+        E(g, pc, py, 4.8, 4.8, c.fruit);
+        E(g, pc, py, 3.2, 3.2, '#8f5f18');
+        E(g, pc - 0.5, py - 0.5, 2.2, 2, '#a87423');
+        P(g, pc - 2, py - 2, '#c08a2e');
+        P(g, pc + 1, py + 1, '#c08a2e');
+        break;
+      }
+
+      case 'corn': {
+        R(g, 8, GY - 19, 2, 19, line);
+        R(g, 8, GY - 19, 1, 19, '#8fbf72');
+        shapes(g, [{
+          fill: c.leaf,
+          shapes: [[3.4, GY - 11, 4.2, 1.9], [12.6, GY - 14, 4.2, 1.9], [4, GY - 16, 3.2, 1.6], [12, GY - 7, 3.2, 1.6]],
+        }], line);
+        shapes(g, [{ fill: c.fruit, shapes: [[8, GY - 10, 2.7, 4.7]] }], c.fruitDark);
+        for (let i = 0; i < 4; i++) {
+          P(g, 7, GY - 13 + i * 2, '#fff3b8');
+          P(g, 9, GY - 12 + i * 2, '#fff3b8');
+        }
+        R(g, 5.4, GY - 13, 2, 7, c.leaf);
+        R(g, 10.6, GY - 13, 2, 7, c.leaf);
+        break;
+      }
+
+      case 'pumpkin': {
+        LINE(g, 1, GY - 1, 15, GY - 4, line);
+        shapes(g, [{ fill: c.leaf, shapes: [[3, GY - 4, 3, 2], [13, GY - 6, 3, 2]] }], line);
+        shapes(g, [{ fill: c.fruit, shapes: [[8, GY - 4, 6.2, 4.6]] }], c.fruitDark);
+        R(g, 5, GY - 8, 1, 8, c.fruitDark);
+        R(g, 8, GY - 9, 1, 9, c.fruitDark);
+        R(g, 11, GY - 8, 1, 8, c.fruitDark);
+        E(g, 6, GY - 7, 1.8, 1.4, 'rgba(255,255,255,0.35)');
+        R(g, 8, GY - 10, 2, 2, '#6f7f3a');
+        break;
+      }
+
+      default:
+        drawBase(g, c, 3);
+    }
+  }
+
+  function cropSprite(id, stage, scale) {
+    scale = scale || 1;
+    const key = 'crop|' + id + '|' + stage + '|' + scale;
+    if (cache.has(key)) return cache.get(key);
+
+    const c = canvas(16 * scale, 24 * scale);
+    const raw = c.getContext('2d');
+    const g = scale === 1 ? raw : scaledCtx(raw, scale);
+    const crop = CROPS[id];
+
+    if (stage === 0) {
+      E(g, 8, GY - 1, 4, 1.2, '#7d5636');
+      P(g, 5, GY - 1, '#e6d5a8');
+      P(g, 9, GY - 2, '#e6d5a8');
+      P(g, 7, GY, '#cdb888');
+    } else {
+      if (stage === 1) drawBase(g, crop, 1);
+      else if (stage === 2) drawBase(g, crop, 2);
+      else if (stage === 3) drawBase(g, crop, 3);
+      else drawMature(g, id, crop);
+    }
+
+    cache.set(key, c);
+    return c;
+  }
+
+  /* ---------------------------------------------------------------
+   * 六、杂草、害虫、小动物
+   * --------------------------------------------------------------- */
+
+  function drawWeed(g, x, y, t) {
+    const sway = Math.sin(t * 2 + x) * 1.3;
+    const cols = ['#5f9c47', '#4e8a3c', '#6faa52'];
+    for (let i = 0; i < 6; i++) {
+      const bx = x + 2.5 + i * 2.2;
+      const h = 6 + ((i * 7) % 5);
+      LINE(g, bx, y + 15, bx + sway * (i % 2 ? -1 : 1), y + 15 - h, cols[i % 3]);
+      P(g, bx + sway * (i % 2 ? -1 : 1), y + 14 - h, '#7cbf5e');
+    }
+  }
+
+  function drawPest(g, x, y, t) {
+    const bx = x + 8 + Math.sin(t * 7) * 1.6;
+    const by = y + 9 + Math.cos(t * 5) * 1;
+    E(g, bx, by + 2, 3, 1, 'rgba(0,0,0,0.15)');
+    shapes(g, [{ fill: '#55663f', shapes: [[bx, by, 3.2, 2.4]] }], '#2f3a22');
+    E(g, bx - 0.5, by - 1, 1.8, 0.9, '#7a8c5c');
+    P(g, bx - 1, by - 1, '#e85a3f');
+    P(g, bx + 1, by + 0.5, '#e85a3f');
+    LINE(g, bx - 1, by - 2, bx - 3.5, by - 4, '#2f3a22');
+    LINE(g, bx + 1, by - 2, bx + 3.5, by - 4, '#2f3a22');
+    P(g, bx - 3, by + 1, '#2f3a22');
+    P(g, bx + 3, by + 1, '#2f3a22');
+  }
+
+  function drawChicken(g, x, y, dir, t, moving, hero) {
+    const bob = moving ? Math.sin(t * 12) * 0.8 : 0;
+    const bx = Math.round(x);
+    const by = Math.round(y + bob);
+    const s = dir >= 0 ? 1 : -1;
+
+    const body = hero ? '#7ba3e8' : '#fdf8ee';
+    const line = hero ? '#3f62a8' : '#c9b48e';
+    const shade = hero ? '#5c86d0' : '#efe2c8';
+    const wing = hero ? '#5c86d0' : '#f0e4cc';
+
+    E(g, bx, by + 8, 6, 1.6, 'rgba(45,65,35,0.16)');
+
+    // 超人斗篷（画在身体后面）
+    if (hero) {
+      R(g, bx - s * 9, by + 1, 4, 7, '#d8433a');
+      R(g, bx - s * 8, by + 7, 3, 2, '#b8302a');
+    }
+
+    shapes(g, [
+      { fill: body, shapes: [[bx, by + 3, 6, 5], [bx + s * 5, by - 2, 3, 3]] },
+    ], line);
+    E(g, bx - 1, by + 4, 4, 2.6, shade);
+    shapes(g, [{ fill: wing, shapes: [[bx - s * 3, by + 3, 2.6, 2.6]] }], line);
+
+    // 胸口的 S
+    if (hero) {
+      R(g, bx - 1, by + 2, 3, 3, '#f2c53d');
+      P(g, bx, by + 3, '#ffffff');
+    }
+
+    P(g, bx + s * 5, by - 6, '#d84a3f');
+    P(g, bx + s * 6, by - 6, '#d84a3f');
+    P(g, bx + s * 5, by - 5, '#b83a32');
+    P(g, bx + s * 4, by - 5, '#d84a3f');
+
+    R(g, bx + s * 8, by - 2, 2, 1, '#e8a33a');
+    P(g, bx + s * 6, by - 3, '#3a3a3a');
+    R(g, bx - 2, by + 8, 1, 2, '#e8a33a');
+    R(g, bx + 2, by + 8, 1, 2, '#e8a33a');
+    R(g, bx - s * 6, by, 2, 2, wing);
+  }
+
+  function drawButterfly(g, x, y, t, color) {
+    const flap = Math.sin(t * 14) > 0 ? 1 : 0;
+    const wx = flap ? 3.2 : 2.2;
+    const wy = flap ? 3 : 2.2;
+    shapes(g, [
+      { fill: color, shapes: [[x - wx, y, wx, wy], [x + wx, y, wx, wy]] },
+    ], '#8a5a4a');
+    E(g, x - wx + 1, y + 1, 1.1, 0.9, 'rgba(255,255,255,0.6)');
+    E(g, x + wx - 1, y + 1, 1.1, 0.9, 'rgba(255,255,255,0.6)');
+    R(g, x, y - 2, 1, 4, '#4a3628');
+    P(g, x - 1, y - 3, '#4a3628');
+    P(g, x + 1, y - 3, '#4a3628');
+  }
+
+  function drawFirefly(g, x, y, a) {
+    g.fillStyle = 'rgba(255, 240, 150, ' + (0.22 * a).toFixed(2) + ')';
+    g.fillRect(Math.round(x) - 3, Math.round(y) - 3, 7, 7);
+    g.fillStyle = 'rgba(255, 250, 200, ' + (0.5 * a).toFixed(2) + ')';
+    g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+    P(g, x, y, '#fffbe0');
+  }
+
+  /** 池塘里游来游去的小鱼 */
+  function drawFish(g, x, y, dir, color) {
+    const s = dir >= 0 ? 1 : -1;
+    E(g, x, y, 3.2, 1.8, color);
+    E(g, x, y - 0.6, 2.2, 1, 'rgba(255,255,255,0.35)');
+    // 尾巴
+    R(g, x - s * 3, y - 1, 2, 3, color);
+    P(g, x - s * 4, y - 2, color);
+    P(g, x - s * 4, y + 1, color);
+    // 眼睛
+    P(g, x + s * 2, y - 0.5, '#2f3f48');
+  }
+
+  /** 作物生病时头顶的小气泡 */
+  function drawSickBubble(g, x, y, t) {
+    const bob = Math.sin(t * 2.4 + x) * 1.2;
+    const cy = y + bob;
+
+    E(g, x, cy, 5, 4.6, '#5f3f7e');
+    E(g, x, cy, 4.2, 3.8, '#8a63b0');
+    // 白色的感叹号
+    R(g, x - 0.5, cy - 2.5, 1, 3, '#fff');
+    R(g, x - 0.5, cy + 1.5, 1, 1, '#fff');
+    // 小尾巴
+    P(g, x - 1, cy + 5, '#5f3f7e');
+    P(g, x, cy + 6, '#5f3f7e');
+  }
+
+  /* ---------------------------------------------------------------
+   * 七、界面图标（24×24）
+   * --------------------------------------------------------------- */
+
+  function drawToolIcon(g, id) {
+    if (id === 'hoe') {
+      LINE(g, 5, 19, 17, 7, '#8a6238', 2);
+      LINE(g, 6, 18, 17, 7, '#c08f5c', 1);
+      R(g, 14, 3, 8, 3, '#b8c3cd');
+      R(g, 14, 3, 8, 1, '#e0e9f0');
+      R(g, 20, 5, 3, 4, '#94a1ac');
+    }
+    if (id === 'water') {
+      R(g, 4, 11, 12, 8, '#7fb6c9');
+      R(g, 4, 11, 12, 2, '#aad6e3');
+      R(g, 4, 17, 12, 2, '#639cb0');
+      R(g, 7, 8, 6, 3, '#6aa0b2');
+      LINE(g, 16, 13, 20, 9, '#7fb6c9', 2);
+      R(g, 19, 7, 3, 2, '#aad6e3');
+      P(g, 21, 12, '#8fd4e8'); P(g, 22, 14, '#8fd4e8'); P(g, 20, 16, '#8fd4e8');
+      P(g, 23, 17, '#8fd4e8');
+    }
+    if (id === 'seed') {
+      R(g, 6, 9, 12, 11, '#d9bb8c');
+      R(g, 6, 9, 12, 2, '#c2a072');
+      R(g, 6, 18, 12, 2, '#b08f63');
+      R(g, 5, 6, 14, 3, '#a9855a');
+      R(g, 5, 6, 14, 1, '#c2a072');
+      P(g, 9, 12, '#8a6b4a'); P(g, 13, 12, '#8a6b4a');
+      P(g, 11, 15, '#8a6b4a'); P(g, 15, 15, '#8a6b4a');
+      P(g, 9, 16, '#8a6b4a');
+    }
+    if (id === 'net') {
+      LINE(g, 4, 21, 12, 12, '#8a6238', 2);
+      LINE(g, 5, 20, 12, 13, '#c08f5c', 1);
+      E(g, 15, 9, 7, 7, '#cfd8de');
+      E(g, 15, 9, 5.5, 5.5, '#f2f6f8');
+      LINE(g, 10, 9, 20, 9, '#a8b3bc');
+      LINE(g, 15, 4, 15, 14, '#a8b3bc');
+      LINE(g, 11.5, 5.5, 18.5, 12.5, '#c3ccd4');
+      LINE(g, 18.5, 5.5, 11.5, 12.5, '#c3ccd4');
+    }
+    if (id === 'sickle') {
+      LINE(g, 4, 21, 12, 13, '#8a6238', 2);
+      LINE(g, 5, 20, 12, 14, '#c08f5c', 1);
+      LINE(g, 12, 13, 17, 6, '#b8c3cd', 2);
+      LINE(g, 13, 12, 20, 8, '#b8c3cd', 2);
+      LINE(g, 14, 10, 20, 12, '#b8c3cd', 2);
+      R(g, 3, 20, 3, 3, '#7a4d2c');
+    }
+    if (id === 'fert') {
+      R(g, 6, 8, 12, 12, '#b98a5a');
+      R(g, 6, 8, 12, 3, '#8f6a45');
+      R(g, 6, 17, 12, 3, '#a37a4c');
+      R(g, 9, 6, 6, 3, '#8f6a45');
+      R(g, 11, 3, 1, 4, '#4b8f42');
+      P(g, 10, 2, '#6aa852'); P(g, 12, 2, '#6aa852');
+      P(g, 8, 13, '#efe6a8'); P(g, 12, 15, '#efe6a8'); P(g, 15, 11, '#efe6a8');
+    }
+    if (id === 'sprinkler') {
+      R(g, 6, 12, 12, 7, '#9aa7b0');
+      R(g, 6, 12, 12, 2, '#c3ccd4');
+      R(g, 10, 8, 4, 4, '#b8c2ca');
+      R(g, 4, 19, 16, 2, '#7d8890');
+      P(g, 5, 9, '#8fd4e8'); P(g, 18, 8, '#8fd4e8'); P(g, 12, 5, '#8fd4e8');
+      P(g, 3, 13, '#8fd4e8'); P(g, 20, 14, '#8fd4e8');
+    }
+    if (id === 'feed') {
+      R(g, 6, 9, 12, 11, '#e0c48a');
+      R(g, 6, 9, 12, 2, '#c9a96a');
+      R(g, 6, 17, 12, 3, '#c9a96a');
+      R(g, 8, 6, 8, 3, '#b8915a');
+      R(g, 8, 6, 8, 1, '#d4ad74');
+      P(g, 9, 12, '#f2d67a'); P(g, 12, 13, '#f2d67a'); P(g, 14, 11, '#f2d67a');
+      P(g, 10, 15, '#f2d67a'); P(g, 13, 16, '#f2d67a');
+    }
+    if (id === 'fishfood') {
+      R(g, 7, 9, 10, 11, '#8fc4d6');
+      R(g, 7, 9, 10, 2, '#b3dbe8');
+      R(g, 7, 17, 10, 3, '#6aa0b2');
+      R(g, 6, 6, 12, 3, '#6aa0b2');
+      R(g, 6, 6, 12, 1, '#8ab6c6');
+      P(g, 10, 13, '#e8a33a'); P(g, 13, 15, '#e8a33a'); P(g, 11, 16, '#e8a33a');
+      P(g, 9, 15, '#e8a33a');
+    }
+    if (id === 'gem') {
+      // 红色宝石
+      E(g, 12, 13, 7.5, 6, '#8f1f34');
+      E(g, 12, 12.5, 6.4, 5, '#d83a52');
+      E(g, 11, 11, 4, 3, '#ff7f94');
+      E(g, 9.5, 9.5, 2, 1.4, '#ffc2cc');
+      P(g, 9, 9, '#ffffff');
+    }
+    if (id === 'potion') {
+      // 药水瓶
+      R(g, 9, 3, 6, 3, '#8a6238');
+      R(g, 9, 3, 6, 1, '#a87b4a');
+      R(g, 10, 6, 4, 4, '#d8eef5');
+      R(g, 6, 9, 12, 11, '#d8eef5');
+      R(g, 7, 11, 10, 8, '#6fcf9a');
+      R(g, 7, 11, 10, 2, '#9ce8bd');
+      R(g, 7, 9, 1, 10, 'rgba(255,255,255,0.7)');
+      // 白十字
+      R(g, 11, 13, 2, 5, '#ffffff');
+      R(g, 9, 15, 6, 2, '#ffffff');
+    }
+  }
+
+  function drawWeatherIcon(g, id) {
+    if (id === 'sunny') {
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        const x = 12 + Math.cos(ang) * 9.5;
+        const y = 12 + Math.sin(ang) * 9.5;
+        R(g, x - 1, y - 1, 2, 2, '#f7c948');
+      }
+      E(g, 12, 12, 6.5, 6.5, '#e8b93c');
+      E(g, 12, 12, 5.6, 5.6, '#f7c948');
+      E(g, 11, 11, 3.4, 3.2, '#ffe38a');
+    }
+    if (id === 'cloudy') {
+      E(g, 9, 13, 5.2, 4, '#cfd9e2');
+      E(g, 15, 12, 6.2, 5, '#dbe6ee');
+      E(g, 12, 15.5, 7.2, 3, '#b9c6d2');
+      E(g, 12, 14, 5.4, 2.6, '#eef4f8');
+      E(g, 9, 15, 4, 1.8, '#dbe6ee');
+    }
+    if (id === 'rain') {
+      E(g, 8, 10, 4.6, 3.4, '#c8d2dc');
+      E(g, 14.5, 9, 5, 4, '#dbe4ec');
+      E(g, 11, 12, 6.6, 2.6, '#b0bdcb');
+      R(g, 6, 15, 1, 3, '#7cb8d8');
+      R(g, 10, 17, 1, 3, '#7cb8d8');
+      R(g, 15, 16, 1, 3, '#7cb8d8');
+      R(g, 19, 13, 1, 2, '#7cb8d8');
+      R(g, 4, 18, 1, 2, '#7cb8d8');
+    }
+  }
+
+  function drawDecorIcon(g, id) {
+    if (id === 'bench') {
+      R(g, 4, 12, 16, 3, '#c08f5c');
+      R(g, 4, 5, 16, 2, '#c08f5c');
+      R(g, 6, 7, 2, 9, '#a87b4a');
+      R(g, 16, 7, 2, 9, '#a87b4a');
+      R(g, 6, 15, 2, 5, '#8a6238');
+      R(g, 16, 15, 2, 5, '#8a6238');
+    }
+    if (id === 'flowerbed') {
+      E(g, 12, 17, 11, 4, '#a9835c');
+      const cols = ['#e86f7c', '#f2c53d', '#e8a0c0', '#c8a0e8'];
+      for (let i = 0; i < 5; i++) {
+        const x = 4 + i * 4;
+        R(g, x, 10, 1, 6, '#4b8f42');
+        P(g, x - 1, 9, cols[i % 4]);
+        P(g, x + 1, 9, cols[i % 4]);
+        P(g, x, 8, cols[(i + 1) % 4]);
+      }
+    }
+    if (id === 'lantern') {
+      R(g, 8, 12, 8, 8, '#bdb6a6');
+      R(g, 7, 7, 10, 5, '#8f8a7c');
+      R(g, 10, 13, 4, 4, '#ffd9a0');
+      R(g, 6, 20, 12, 2, '#a39d8e');
+    }
+    if (id === 'scarecrow') {
+      R(g, 11, 8, 2, 14, '#8a6242');
+      R(g, 5, 12, 14, 2, '#8a6242');
+      R(g, 5, 14, 14, 3, '#c76a5c');
+      E(g, 12, 6, 4.2, 4.2, '#efdcb4');
+      R(g, 7, 1, 11, 3, '#d1a94f');
+      P(g, 10, 6, '#5b4636'); P(g, 14, 6, '#5b4636');
+    }
+  }
+
+  function drawCoin(g) {
+    E(g, 12, 12, 8, 8, '#b8862a');
+    E(g, 12, 12, 7, 7, '#f2c53d');
+    E(g, 11, 11, 4.6, 4.2, '#ffe07a');
+    R(g, 10.5, 6, 1.5, 10, '#d8a92e');
+    P(g, 9, 9, 'rgba(255,255,255,0.85)');
+  }
+
+  function icon(kind, id) {
+    const key = 'icon|' + kind + '|' + id;
+    if (cache.has(key)) return cache.get(key);
+
+    const c = canvas(24, 24);
+    const g = c.getContext('2d');
+
+    if (kind === 'tool') drawToolIcon(g, id);
+    else if (kind === 'weather') drawWeatherIcon(g, id);
+    else if (kind === 'decor') drawDecorIcon(g, id);
+    else if (kind === 'coin') drawCoin(g);
+    else if (kind === 'chicken') drawChicken(g, 12, 10, 1, 0, false, false);
+    else if (kind === 'pest') drawPest(g, 4, 3, 0);
+    else if (kind === 'crop') g.drawImage(cropSprite(id, 4), 4, 0);
+
+    cache.set(key, c);
+    return c;
+  }
+
+  function clearCache() {
+    cache.clear();
+  }
+
+  return {
+    canvas, R, P, E, LINE,
+    scene, soilSprite, cropSprite, cropShadow, icon, fenceFront,
+    drawWeed, drawPest, drawChicken, drawButterfly, drawFirefly, drawEggBubble,
+    drawFish, drawSickBubble,
+    clearCache,
+    VIEW_W, VIEW_H,
+  };
+})();
+
+</script>
+<script>
+'use strict';
+/* =========================================================================
+ * game.js —— 游戏核心逻辑
+ * 只管「规则和数据」，不碰 DOM，也不画图。
+ * 界面（ui.js）和渲染（main.js）都通过 Game 暴露的接口来读数据和发操作。
+ * ========================================================================= */
+
+const Game = (function () {
+
+  /* ---------------------------------------------------------------
+   * 一、状态
+   * --------------------------------------------------------------- */
+
+  const PLOT_COUNT = COLS * ROWS;
+
+  /** 农田的开垦顺序：先中间 2×4，再右边 2×2，然后一行一行往下 */
+  const UNLOCK_ORDER = (function () {
+    const a = [];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) a.push(r * COLS + c);
+    for (let r = 0; r < 2; r++) for (let c = 4; c < 6; c++) a.push(r * COLS + c);
+    for (let c = 0; c < 6; c++) a.push(2 * COLS + c);
+    for (let c = 0; c < 6; c++) a.push(3 * COLS + c);
+    return a;
+  })();
+
+  const STAGES = ['种子', '发芽', '幼苗', '成长期', '成熟'];
+  const WEATHER_TEXT = { sunny: '晴', cloudy: '阴', rain: '雨' };
+
+  let state = null;
+  let spawnTimer = 26;
+  let saveTimer = 15;
+
+  function newPlot() {
+    return { tilled: false, wet: 0, crop: null, weed: false, pest: false, fert: 0, anim: 0, sick: false, sickDays: 0 };
+  }
+
+  function freshState() {
+    return {
+      v: SAVE_VERSION,
+      day: 1,
+      season: 0,
+      clock: DAY_START,
+      weather: 'sunny',
+      coins: 80,
+      xp: 0,
+      level: 1,
+      unlocked: 8,
+      plots: Array.from({ length: PLOT_COUNT }, newPlot),
+      inventory: {
+        seeds: { radish: 5, carrot: 3 },
+        fert: 2, feed: 3, fishfood: 2, gems: 0, bugs: 0, potions: 2,
+        crops: {},        // 收进背包的作物：{ radish: 3, ... }
+        giantCrops: {},   // 巨型作物单独存，卖价 ×10
+      },
+      tools: { waterLv: 1, hoeLv: 1, sprinkler: false },
+      coop: {
+        chickens: [
+          { name: '小白', days: 1, fed: false, super: false },
+          { name: '小黄', days: 1, fed: false, super: false },
+        ],
+        eggs: 0,
+      },
+      pond: { fish: 3, catches: 0 },
+      decor: [],
+      quests: [],
+      questDay: 1,
+      stats: { planted: 0, harvest: 0, watered: 0, pests: 0, weeds: 0, earned: 0 },
+      settings: { sound: true },
+      selectedTool: 'hoe',
+      selectedSeed: 'radish',
+      tutorialSeen: false,
+    };
+  }
+
+  /* ---------------------------------------------------------------
+   * 二、特效（粒子 + 飘字），由 main.js 负责画出来
+   * --------------------------------------------------------------- */
+
+  const fx = { particles: [] };
+
+  function burst(x, y, n, opt) {
+    opt = opt || {};
+    for (let i = 0; i < n; i++) {
+      const ang = opt.angle !== undefined
+        ? opt.angle + (Math.random() - 0.5) * (opt.spread || 1)
+        : Math.random() * Math.PI * 2;
+      const spd = (opt.speed || 20) * (0.5 + Math.random());
+      fx.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (opt.lift || 0),
+        life: 0,
+        max: opt.life || 0.7,
+        color: opt.colors[Math.floor(Math.random() * opt.colors.length)],
+        size: opt.size || 1,
+        grav: opt.grav !== undefined ? opt.grav : 60,
+      });
+    }
+  }
+
+  function text(x, y, str, color) {
+    const u = ui();
+    if (u && u.floatText) u.floatText(x, y, str, color);
+  }
+
+  function plotCenter(i) {
+    const c = i % COLS, r = Math.floor(i / COLS);
+    return { x: FIELD_X + c * TILE + TILE / 2, y: FIELD_Y + r * TILE + TILE / 2 };
+  }
+
+  const FX = {
+    soil(i) {
+      const p = plotCenter(i);
+      burst(p.x, p.y + 4, 8, { colors: ['#a87a4f', '#8a5f3b', '#c9a276'], speed: 26, lift: 18, life: 0.5 });
+    },
+    water(i, radius) {
+      const p = plotCenter(i);
+      const w = (radius || 0) * TILE * 2 + TILE;
+      for (let k = 0; k < 3; k++) {
+        burst(p.x + (Math.random() - 0.5) * w, p.y - 10, 6, {
+          colors: ['#8fd4e8', '#b6e6f2', '#6fb7cf'], speed: 10, lift: 26, grav: 130, life: 0.55, angle: Math.PI / 2, spread: 0.7,
+        });
+      }
+      text(p.x, p.y - 12, '浇水', '#a9e2f2');
+    },
+    plant(i) {
+      const p = plotCenter(i);
+      burst(p.x, p.y, 8, { colors: ['#8ed47f', '#c8e8a8', '#6aa852'], speed: 18, lift: 20, life: 0.6 });
+    },
+    harvest(i, coins) {
+      const p = plotCenter(i);
+      burst(p.x, p.y - 6, 10, { colors: ['#f2c53d', '#ffe07a', '#e8a33a'], speed: 34, lift: 34, grav: 90, life: 0.9 });
+      burst(p.x, p.y - 8, 5, { colors: ['#e86f7c', '#f6a0b0'], speed: 16, lift: 40, grav: -20, life: 1.0 });
+      text(p.x, p.y - 16, '+' + coins + ' 金币', '#ffe07a');
+    },
+    pest(i) {
+      const p = plotCenter(i);
+      burst(p.x, p.y - 2, 6, { colors: ['#4a5a3a', '#6a7a52', '#d84a3f'], speed: 22, lift: 22, life: 0.5 });
+      text(p.x, p.y - 12, '捉到了！', '#c8f0a8');
+    },
+    weed(i) {
+      const p = plotCenter(i);
+      burst(p.x, p.y, 7, { colors: ['#5f9c47', '#4e8a3c', '#7cae63'], speed: 20, lift: 18, life: 0.5 });
+    },
+    fert(i) {
+      const p = plotCenter(i);
+      burst(p.x, p.y - 4, 8, { colors: ['#f2e38a', '#e8d47a', '#fff0b0'], speed: 16, lift: 28, life: 0.8 });
+      text(p.x, p.y - 14, '施肥', '#f4e79a');
+    },
+    crumbs(x, y) {
+      burst(x, y, 9, { colors: ['#f2d67a', '#e8c05a', '#fff0b8'], speed: 22, lift: 16, life: 0.6 });
+      text(x, y - 12, '咕咕', '#f7e6a8');
+    },
+    coinsAt(x, y, amount) {
+      burst(x, y, 10, { colors: ['#f2c53d', '#ffe07a', '#e8a33a'], speed: 34, lift: 34, grav: 90, life: 0.9 });
+      text(x, y - 10, '+' + amount + ' 金币', '#ffe07a');
+    },
+    splash(x, y) {
+      burst(x, y, 10, { colors: ['#8fd4e8', '#b6e6f2', '#6fb7cf'], speed: 26, lift: 34, grav: 150, life: 0.7 });
+      burst(x, y, 6, { colors: ['#ffffff', '#d8f0f8'], speed: 14, lift: 20, life: 0.5 });
+    },
+    sparkle(x, y) {
+      burst(x, y, 12, { colors: ['#ffe07a', '#fff6c8', '#ff9bb0'], speed: 26, lift: 22, life: 0.9 });
+    },
+    levelUp() {
+      for (let i = 0; i < 16; i++) {
+        burst(FIELD_X + Math.random() * (COLS * TILE), FIELD_Y + Math.random() * (ROWS * TILE), 2, {
+          colors: ['#ffe07a', '#fff6c8', '#f2c53d'], speed: 12, lift: 20, life: 1.2,
+        });
+      }
+    },
+  };
+
+  function updateFx(dt) {
+    for (let i = fx.particles.length - 1; i >= 0; i--) {
+      const p = fx.particles[i];
+      p.life += dt;
+      if (p.life >= p.max) { fx.particles.splice(i, 1); continue; }
+      p.vy += p.grav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 三、工具函数
+   * --------------------------------------------------------------- */
+
+  function ui() { return typeof UI !== 'undefined' ? UI : null; }
+  function toast(msg, type) { const u = ui(); if (u) u.toast(msg, type); }
+  function notify() { const u = ui(); if (u) u.refresh(); }
+  function sfx(name) { if (typeof Sound !== 'undefined') Sound.play(name); }
+
+  function isUnlocked(i) {
+    return UNLOCK_ORDER.indexOf(i) < state.unlocked;
+  }
+
+  function stageOf(crop) {
+    const g = crop.growth;
+    if (g >= 1) return 4;
+    if (g >= 0.7) return 3;
+    if (g >= 0.45) return 2;
+    if (g >= 0.2) return 1;
+    return 0;
+  }
+
+  function seasonMult() {
+    return [1.1, 1.0, 0.95, 0.7][state.season] || 1;
+  }
+
+  /** 一株作物当前的生长倍率：浇水、施肥、杂草、害虫、生病、季节都影响它 */
+  function growthMult(p) {
+    let mult = p.wet > 0 ? 1.6 : 0.45;
+    if (p.fert > 0) mult *= 1.8;
+    if (p.weed) mult *= 0.55;
+    if (p.pest) mult *= 0.25;
+    if (p.sick) mult *= SICK_GROWTH;
+    return mult * seasonMult();
+  }
+
+  /** 把「还要多少秒」说成人话 */
+  function fmtDur(sec) {
+    if (sec >= 90) return Math.ceil(sec / 60) + ' 分钟';
+    return Math.max(1, Math.ceil(sec)) + ' 秒';
+  }
+
+  function xpNeed(lv) { return 50 + (lv - 1) * 40; }
+
+  function addXp(n) {
+    state.xp += n;
+    let lv = state.level;
+    while (state.xp >= xpNeed(lv)) {
+      state.xp -= xpNeed(lv);
+      lv++;
+    }
+    if (lv > state.level) {
+      state.level = lv;
+      state.coins += 25;
+      toast('升级啦！Lv.' + lv + '　奖励 25 金币', 'quest');
+      sfx('levelup');
+      FX.levelUp();
+    }
+  }
+
+  /** 取一个地块周围的 3×3 / 5×5 区域（radius=0 就是自己） */
+  function areaCells(index, radius) {
+    const out = [];
+    const c = index % COLS, r = Math.floor(index / COLS);
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const nc = c + dx, nr = r + dy;
+        if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+        out.push(nr * COLS + nc);
+      }
+    }
+    return out;
+  }
+
+  /* ---------------------------------------------------------------
+   * 四、存档
+   * --------------------------------------------------------------- */
+
+  function save() {
+    if (!state) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) { /* 隐私模式下可能写不进去，忽略 */ }
+  }
+
+  function num(v, def) {
+    return (typeof v === 'number' && isFinite(v)) ? v : def;
+  }
+
+  function normalize(d) {
+    const s = freshState();
+    d = d || {};
+
+    s.day = Math.max(1, Math.floor(num(d.day, 1)));
+    s.season = Math.floor((s.day - 1) / DAYS_PER_SEASON) % 4;
+    s.clock = Math.min(DAY_END - 1, Math.max(DAY_START, num(d.clock, DAY_START)));
+    s.weather = WEATHER_TEXT[d.weather] ? d.weather : 'sunny';
+    s.coins = Math.max(0, Math.floor(num(d.coins, 80)));
+    s.xp = Math.max(0, num(d.xp, 0));
+    s.level = Math.max(1, Math.floor(num(d.level, 1)));
+    s.unlocked = [8, 12, 18, 24].indexOf(d.unlocked) >= 0 ? d.unlocked : 8;
+
+    s.plots = Array.from({ length: PLOT_COUNT }, (_, i) => {
+      const p = (d.plots && d.plots[i]) || {};
+      const out = newPlot();
+      out.tilled = !!p.tilled;
+      out.wet = Math.max(0, num(p.wet, 0));
+      out.fert = Math.max(0, num(p.fert, 0));
+      out.weed = !!p.weed;
+      out.pest = !!p.pest;
+      out.sick = !!p.sick;
+      out.sickDays = Math.max(0, Math.floor(num(p.sickDays, 0)));
+      if (p.crop && CROPS[p.crop.id]) {
+        out.crop = { id: p.crop.id, growth: Math.min(1, Math.max(0, num(p.crop.growth, 0))) };
+      }
+      return out;
+    });
+
+    if (d.inventory && d.inventory.seeds) {
+      Object.keys(d.inventory.seeds).forEach((k) => {
+        if (!CROPS[k]) return;
+        const n = Math.max(0, Math.floor(num(d.inventory.seeds[k], 0)));
+        if (n > 0) s.inventory.seeds[k] = n;
+      });
+    }
+    s.inventory.fert = Math.max(0, Math.floor(num(d.inventory && d.inventory.fert, 2)));
+    s.inventory.feed = Math.max(0, Math.floor(num(d.inventory && d.inventory.feed, 3)));
+    s.inventory.fishfood = Math.max(0, Math.floor(num(d.inventory && d.inventory.fishfood, 2)));
+    s.inventory.gems = Math.max(0, Math.floor(num(d.inventory && d.inventory.gems, 0)));
+    s.inventory.bugs = Math.max(0, Math.floor(num(d.inventory && d.inventory.bugs, 0)));
+    s.inventory.potions = Math.max(0, Math.floor(num(d.inventory && d.inventory.potions, 2)));
+
+    // 背包里的作物
+    const inv = d.inventory || {};
+    [['crops', s.inventory.crops], ['giantCrops', s.inventory.giantCrops]].forEach(([key, target]) => {
+      const src = inv[key];
+      if (!src || typeof src !== 'object') return;
+      Object.keys(src).forEach((id) => {
+        if (!CROPS[id]) return;
+        const n = Math.max(0, Math.floor(num(src[id], 0)));
+        if (n > 0) target[id] = n;
+      });
+    });
+
+    // 鸡舍
+    if (d.coop && Array.isArray(d.coop.chickens)) {
+      s.coop.chickens = d.coop.chickens.filter((c) => c && c.name).map((c) => ({
+        name: String(c.name).slice(0, 8),
+        days: Math.max(1, Math.floor(num(c.days, 1))),
+        fed: !!c.fed,
+        super: !!c.super,
+      }));
+      s.coop.eggs = Math.max(0, Math.floor(num(d.coop.eggs, 0)));
+    }
+    if (d.pond) {
+      s.pond.fish = Math.max(0, Math.min(20, Math.floor(num(d.pond.fish, 3))));
+      s.pond.catches = Math.max(0, Math.floor(num(d.pond.catches, 0)));
+    }
+
+    if (d.tools) {
+      s.tools.waterLv = d.tools.waterLv === 2 ? 2 : 1;
+      s.tools.hoeLv = d.tools.hoeLv === 2 ? 2 : 1;
+      s.tools.sprinkler = !!d.tools.sprinkler;
+    }
+
+    s.decor = Array.isArray(d.decor) ? d.decor.filter((k) => DECOR[k]) : [];
+
+    if (Array.isArray(d.quests) && d.quests.length) {
+      s.quests = d.quests.filter((q) => q && q.id).map((q) => ({
+        id: q.id, text: q.text || '', type: q.type, crop: q.crop || null,
+        target: Math.max(1, num(q.target, 1)),
+        progress: Math.max(0, num(q.progress, 0)),
+        done: !!q.done, coins: num(q.coins, 0), xp: num(q.xp, 0),
+      }));
+      s.questDay = num(d.questDay, 1);
+    }
+
+    if (d.stats) Object.keys(s.stats).forEach((k) => { s.stats[k] = Math.max(0, num(d.stats[k], 0)); });
+    if (d.settings) s.settings.sound = d.settings.sound !== false;
+
+    if (TOOLS.some((t) => t.id === d.selectedTool)) s.selectedTool = d.selectedTool;
+    if (CROPS[d.selectedSeed]) s.selectedSeed = d.selectedSeed;
+    s.tutorialSeen = !!d.tutorialSeen;
+
+    return s;
+  }
+
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { raw = null; }
+
+    if (!raw) {
+      state = freshState();
+      genQuests();
+      return false;
+    }
+    try {
+      const d = JSON.parse(raw);
+      state = normalize(d);
+      if (!state.quests.length || state.questDay !== state.day) genQuests();
+      return true;
+    } catch (e) {
+      state = freshState();
+      genQuests();
+      return false;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 五、任务
+   * --------------------------------------------------------------- */
+
+  function genQuests() {
+    const pool = QUEST_POOL.slice();
+    const picked = [];
+    while (picked.length < 3 && pool.length) {
+      picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    state.quests = picked.map((q) => ({
+      id: q.id, text: q.text, type: q.type, crop: q.crop || null,
+      target: q.target, progress: 0, done: false, coins: q.coins, xp: q.xp,
+    }));
+    state.questDay = state.day;
+  }
+
+  function questProgress(type, cropId, n) {
+    let touched = false;
+    state.quests.forEach((q) => {
+      if (q.done || q.type !== type) return;
+      if (q.crop && q.crop !== cropId) return;
+      q.progress = Math.min(q.target, q.progress + (n || 1));
+      touched = true;
+      if (q.progress >= q.target) {
+        q.done = true;
+        state.coins += q.coins;
+        addXp(q.xp);
+        toast('任务完成：' + q.text + '　+' + q.coins + ' 金币', 'quest');
+        sfx('quest');
+      }
+    });
+    return touched;
+  }
+
+  /* ---------------------------------------------------------------
+   * 六、一天一天地过
+   * --------------------------------------------------------------- */
+
+  function rollWeather() {
+    const r = Math.random();
+    if (r < 0.58) return 'sunny';
+    if (r < 0.85) return 'cloudy';
+    return 'rain';
+  }
+
+  function newDay() {
+    const oldSeason = state.season;
+
+    state.day += 1;
+    state.season = Math.floor((state.day - 1) / DAYS_PER_SEASON) % 4;
+    state.clock = DAY_START;
+    state.weather = rollWeather();
+
+    // 下雨 / 洒水器：清晨自动补水
+    if (state.weather === 'rain' || state.tools.sprinkler) {
+      state.plots.forEach((p) => { if (p.tilled) p.wet = Math.max(p.wet, 300); });
+    }
+
+    // 夜里长草、生虫
+    const pestChance = state.decor.indexOf('scarecrow') >= 0 ? 0.05 : 0.13;
+    state.plots.forEach((p) => {
+      if (!p.crop) return;
+      if (Math.random() < 0.13) p.weed = true;
+      if (Math.random() < pestChance) p.pest = true;
+    });
+
+    // 病害：每天有概率生病，连着病两天会枯死
+    const died = [];
+    const sickChance = SICK_CHANCE * (state.weather === 'rain' ? 1.6 : 1);
+    state.plots.forEach((p) => {
+      if (!p.crop) { p.sick = false; p.sickDays = 0; return; }
+      if (p.sick) {
+        p.sickDays += 1;
+        if (p.sickDays >= SICK_DAYS_TO_DIE) {
+          died.push(CROPS[p.crop.id].name);
+          p.crop = null;
+          p.sick = false;
+          p.sickDays = 0;
+          p.weed = false;
+          p.pest = false;
+          p.fert = 0;
+        }
+      } else if (Math.random() < sickChance) {
+        p.sick = true;
+        p.sickDays = 1;
+      }
+    });
+
+    // 鸡舍：天亮了，昨天喂过的鸡会下蛋（穿超人装的能下两个）
+    state.coop.chickens.forEach((c) => {
+      c.days += 1;
+      if (c.fed) {
+        state.coop.eggs += c.super ? 2 : 1;
+        c.fed = false;
+      }
+    });
+
+    // 池塘里的鱼会自己慢慢长回来
+    state.pond.fish = Math.min(10, Math.max(state.pond.fish, 2) + 1);
+
+    genQuests();
+    if (oldSeason !== state.season && typeof Art !== 'undefined') Art.clearCache();
+
+    toast('第 ' + state.day + ' 天　' + SEASONS[state.season] + '季　' + WEATHER_TEXT[state.weather], 'info');
+    if (died.length) toast('有 ' + died.length + ' 株作物病死了……早点用药水治一治', 'warn');
+    save();
+    notify();
+  }
+
+  /* ---------------------------------------------------------------
+   * 七、每帧推进
+   * --------------------------------------------------------------- */
+
+  function tick(dt) {
+    if (!state) return;
+
+    const gm = dt * MIN_PER_SEC;   // 这一帧过去了多少「游戏分钟」
+    state.clock += gm;
+
+    if (state.clock >= DAY_END) {
+      newDay();
+      return;
+    }
+
+    for (let i = 0; i < state.plots.length; i++) {
+      const p = state.plots[i];
+
+      if (p.wet > 0) p.wet = Math.max(0, p.wet - gm);
+      if (p.fert > 0) p.fert = Math.max(0, p.fert - gm);
+      if (p.anim > 0) p.anim = Math.max(0, p.anim - dt);
+
+      // 作物生长
+      if (p.crop && p.crop.growth < 1) {
+        const def = CROPS[p.crop.id];
+        p.crop.growth = Math.min(1, p.crop.growth + (gm / (def.growH * 60)) * growthMult(p));
+        if (p.crop.growth >= 1) p.anim = 0.5;
+      }
+    }
+
+    // 下雨时土地一直保持湿润
+    if (state.weather === 'rain') {
+      state.plots.forEach((p) => { if (p.tilled) p.wet = Math.max(p.wet, 90); });
+    }
+
+    // 白天偶尔冒杂草 / 害虫
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnTimer = 24 + Math.random() * 16;
+      randomSpawn();
+    }
+
+    updateFx(dt);
+    fishingTick(dt);
+
+    // 自动存档
+    saveTimer -= dt;
+    if (saveTimer <= 0) { saveTimer = 15; save(); }
+  }
+
+  function randomSpawn() {
+    const withCrop = [];
+    state.plots.forEach((p, i) => { if (p.crop && p.crop.growth < 1) withCrop.push(i); });
+    if (!withCrop.length) return;
+
+    const idx = withCrop[Math.floor(Math.random() * withCrop.length)];
+    const p = state.plots[idx];
+    if (Math.random() < 0.5) {
+      if (!p.weed) p.weed = true;
+    } else {
+      const chance = state.decor.indexOf('scarecrow') >= 0 ? 0.4 : 1;
+      if (!p.pest && Math.random() < chance) p.pest = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 八、玩家的操作
+   * --------------------------------------------------------------- */
+
+  function afterAction() { notify(); save(); }
+
+  function till(index) {
+    const cells = areaCells(index, state.tools.hoeLv >= 2 ? 1 : 0);
+    let dug = 0, cleared = 0;
+
+    cells.forEach((i) => {
+      if (!isUnlocked(i)) return;
+      const p = state.plots[i];
+      if (p.crop) return;
+      if (p.weed) { p.weed = false; cleared++; }
+      if (!p.tilled) { p.tilled = true; dug++; }
+    });
+
+    if (!dug && !cleared) { toast('这里已经翻好土啦', 'info'); sfx('error'); return; }
+
+    sfx('dig');
+    FX.soil(index);
+    if (dug) { addXp(dug); toast(dug > 1 ? '翻好了 ' + dug + ' 块地' : '翻好一块地，可以播种了', 'good'); }
+    else toast('顺手清掉了杂草', 'good');
+    afterAction();
+  }
+
+  function water(index) {
+    const radius = state.tools.waterLv >= 2 ? 1 : 0;
+    const wetMin = state.tools.waterLv >= 2 ? 300 : 180;
+    const cells = areaCells(index, radius);
+    let n = 0;
+
+    cells.forEach((i) => {
+      if (!isUnlocked(i)) return;
+      const p = state.plots[i];
+      if (!p.tilled || p.wet > 120) return;
+      p.wet = wetMin;
+      n++;
+    });
+
+    if (!n) {
+      toast(state.plots[index].tilled ? '这块土还很湿润，不用浇了' : '先用锄头翻土才能浇水', 'warn');
+      sfx('error');
+      return;
+    }
+
+    state.stats.watered += n;
+    questProgress('water', null, n);
+    addXp(2);
+    sfx('water');
+    FX.water(index, radius);
+    toast(n > 1 ? '浇湿了 ' + n + ' 块地' : '浇好水了，土变深了', 'good');
+    afterAction();
+  }
+
+  function plant(index) {
+    const p = state.plots[index];
+    if (!p.tilled) { toast('先把这块地翻一翻，再播种', 'warn'); sfx('error'); return; }
+    if (p.crop) { toast('这里已经种着' + CROPS[p.crop.id].name + '了', 'warn'); sfx('error'); return; }
+
+    const seed = state.selectedSeed;
+    const have = state.inventory.seeds[seed] || 0;
+    if (have <= 0) {
+      toast('没有' + CROPS[seed].name + '种子了，去商店买一包吧', 'warn');
+      sfx('error');
+      return;
+    }
+
+    state.inventory.seeds[seed] = have - 1;
+    p.crop = { id: seed, growth: 0 };
+    p.weed = false;
+    p.pest = false;
+    p.fert = 0;
+
+    state.stats.planted += 1;
+    questProgress('plant', seed, 1);
+    addXp(3);
+    sfx('plant');
+    FX.plant(index);
+    toast('种下了' + CROPS[seed].name, 'good');
+    afterAction();
+  }
+
+  function harvest(index) {
+    const p = state.plots[index];
+    const id = p.crop.id;
+    const def = CROPS[id];
+    const giant = !!p.crop.giant;
+
+    // 收获的作物先放进背包，去商店卖钱
+    const bag = giant ? state.inventory.giantCrops : state.inventory.crops;
+    bag[id] = (bag[id] || 0) + 1;
+    state.stats.harvest += 1;
+    questProgress('harvest', p.crop.id, 1);
+    addXp(def.xp);
+
+    p.crop = null;
+    p.weed = false;
+    p.pest = false;
+    p.fert = 0;
+    p.sick = false;
+    p.sickDays = 0;
+    p.anim = 0.4;
+
+    sfx('harvest');
+    FX.harvest(index, '+' + def.name);
+    toast('收获' + def.name + (giant ? '（巨型）' : '') + '，放进背包了', 'good');
+    afterAction();
+  }
+
+  function catchPest(index) {
+    const p = state.plots[index];
+    p.pest = false;
+    state.stats.pests += 1;
+    state.inventory.bugs = (state.inventory.bugs || 0) + 1;
+    questProgress('pest', null, 1);
+    addXp(2);
+    sfx('catch');
+    FX.pest(index);
+    toast('捉到一只害虫，装进背包了（可以去鸡舍做饲料）', 'good');
+    afterAction();
+  }
+
+  function cutWeed(index) {
+    const p = state.plots[index];
+    if (!p.weed) { toast('这里没有杂草', 'info'); sfx('error'); return; }
+    p.weed = false;
+    state.stats.weeds += 1;
+    questProgress('weed', null, 1);
+    addXp(2);
+    sfx('dig');
+    FX.weed(index);
+    toast('杂草清理干净了', 'good');
+    afterAction();
+  }
+
+  function fertilize(index) {
+    const p = state.plots[index];
+    if (!p.crop) { toast('只有种下的作物才需要施肥', 'warn'); sfx('error'); return; }
+    if (state.inventory.fert <= 0) { toast('没有肥料了，去商店买一些吧', 'warn'); sfx('error'); return; }
+    if (p.fert > 0) { toast('这株作物刚施过肥，等一会儿吧', 'info'); sfx('error'); return; }
+
+    state.inventory.fert -= 1;
+    p.fert = 6 * 60;
+    questProgress('fert', null, 1);
+    addXp(3);
+    sfx('plant');
+    FX.fert(index);
+    toast('施肥完成，这株作物长得更快了', 'good');
+    afterAction();
+  }
+
+  /** 点击某块农田：这是整个种田玩法的「总入口」 */
+  function clickPlot(index) {
+    if (!state) return;
+    const p = state.plots[index];
+    if (!p) return;
+
+    if (!isUnlocked(index)) {
+      toast('这块地还没开垦，去「农场管理」里扩建吧', 'warn');
+      sfx('error');
+      return;
+    }
+
+    // 拿着捕虫网点有虫的地 → 捉虫
+    if (p.pest && state.selectedTool === 'net') { catchPest(index); return; }
+
+    // 拿着红宝石点作物 → 把它变成巨型作物（优先于收获，否则熟了就点不上了）
+    if (state.selectedTool === 'gem' && p.crop && !p.crop.giant) { useGemOnCrop(index); return; }
+
+    // 拿着药水点生病的作物 → 治病
+    if (state.selectedTool === 'potion' && p.crop && p.sick) { cureCrop(index); return; }
+
+    // 成熟了就直接收获，不管手里拿着什么工具（对新手友好）
+    if (p.crop && p.crop.growth >= 1) { harvest(index); return; }
+
+    switch (state.selectedTool) {
+      case 'hoe': till(index); break;
+      case 'water': water(index); break;
+      case 'seed': plant(index); break;
+      case 'net': toast('这里没有害虫呀', 'info'); sfx('error'); break;
+      case 'sickle': cutWeed(index); break;
+      case 'fert': fertilize(index); break;
+      case 'gem': useGemOnCrop(index); break;
+      case 'potion': cureCrop(index); break;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 九、鸡舍
+   * --------------------------------------------------------------- */
+
+  const COOP_CENTER = { x: SCENE.coop.x + SCENE.coop.w / 2, y: SCENE.coop.y + SCENE.coop.h / 2 };
+  const POND_CENTER = { x: SCENE.pond.x + SCENE.pond.w / 2, y: SCENE.pond.y + SCENE.pond.h / 2 };
+
+  function feedChicken(i) {
+    const c = state.coop.chickens[i];
+    if (!c) return false;
+    if (c.fed) { toast(c.name + '今天已经吃饱啦', 'info'); sfx('error'); return false; }
+    if (state.inventory.feed <= 0) { toast('没有鸡饲料了，去商店买一包吧', 'warn'); sfx('error'); return false; }
+
+    state.inventory.feed -= 1;
+    c.fed = true;
+    sfx('plant');
+    FX.crumbs(COOP_CENTER.x, COOP_CENTER.y + 4);
+    toast(c.name + '吃得津津有味，明天就有蛋了', 'good');
+    afterAction();
+    return true;
+  }
+
+  function feedAllChickens() {
+    let n = 0;
+    state.coop.chickens.forEach((c) => {
+      if (c.fed || state.inventory.feed <= 0) return;
+      state.inventory.feed -= 1;
+      c.fed = true;
+      n += 1;
+    });
+    if (!n) {
+      toast(state.inventory.feed <= 0 ? '没有鸡饲料了，去商店买吧' : '鸡都吃饱啦', 'warn');
+      sfx('error');
+      return false;
+    }
+    sfx('plant');
+    FX.crumbs(COOP_CENTER.x, COOP_CENTER.y + 4);
+    toast('喂饱了 ' + n + ' 只鸡', 'good');
+    afterAction();
+    return true;
+  }
+
+  function collectEggs() {
+    const n = state.coop.eggs;
+    if (n <= 0) { toast('鸡舍里还没有鸡蛋，先喂喂鸡吧', 'info'); sfx('error'); return false; }
+
+    state.coop.eggs = 0;
+    const gain = n * EGG_PRICE;
+    state.coins += gain;
+    sfx('coin');
+    FX.coinsAt(COOP_CENTER.x, COOP_CENTER.y - 8, gain);
+    toast('收到 ' + n + ' 个鸡蛋　+' + gain + ' 金币', 'gold');
+    afterAction();
+    return true;
+  }
+
+  function roastChicken(i) {
+    const c = state.coop.chickens[i];
+    if (!c) return false;
+    if (c.days < ROAST_DAYS) {
+      toast(c.name + '才养了 ' + c.days + ' 天，要养满 ' + ROAST_DAYS + ' 天哦', 'info');
+      sfx('error');
+      return false;
+    }
+    state.coop.chickens.splice(i, 1);
+    state.coins += ROAST_PRICE;
+    sfx('harvest');
+    FX.sparkle(COOP_CENTER.x, COOP_CENTER.y);
+    toast('……' + c.name + '变成了香喷喷的烤鸡（+' + ROAST_PRICE + ' 金币）', 'gold');
+    afterAction();
+    return true;
+  }
+
+  function dressChicken(i) {
+    const c = state.coop.chickens[i];
+    if (!c) return false;
+    if (c.super) { toast(c.name + '已经穿着超人装啦', 'info'); return false; }
+    if (state.inventory.gems <= 0) {
+      toast('没有红宝石。钓满 ' + GEM_CATCHES + ' 次鱼就能得到一颗', 'warn');
+      sfx('error');
+      return false;
+    }
+    state.inventory.gems -= 1;
+    c.super = true;
+    sfx('levelup');
+    FX.sparkle(COOP_CENTER.x, COOP_CENTER.y);
+    toast(c.name + '穿上了超人装！以后每天下 2 个蛋', 'quest');
+    afterAction();
+    return true;
+  }
+
+  /* ---------------------------------------------------------------
+   * 十、池塘与钓鱼
+   * --------------------------------------------------------------- */
+
+  let fishing = null;
+
+  function feedFish() {
+    if (state.inventory.fishfood <= 0) { toast('没有鱼食了，去商店买一包吧', 'warn'); sfx('error'); return false; }
+    if (state.pond.fish >= 10) { toast('池塘里的鱼已经很多啦', 'info'); return false; }
+
+    state.inventory.fishfood -= 1;
+    state.pond.fish = Math.min(10, state.pond.fish + 2);
+    sfx('water');
+    FX.splash(POND_CENTER.x, POND_CENTER.y);
+    toast('撒下鱼食，池塘里有 ' + state.pond.fish + ' 条鱼了', 'good');
+    afterAction();
+    return true;
+  }
+
+  /** 咬钩后有多久可以点——钓得越多，窗口越短 */
+  function biteWindow() {
+    return Math.max(0.55, 0.95 - state.pond.catches * 0.02);
+  }
+
+  function fishPrompt(text) {
+    const u = ui();
+    if (u && u.showFishPrompt) u.showFishPrompt(!!text, text);
+  }
+
+  function startFishing() {
+    if (fishing) return false;
+    if (state.pond.fish <= 0) { toast('池塘里没有鱼了，先撒点鱼食吧', 'warn'); sfx('error'); return false; }
+
+    fishing = {
+      phase: 'cast',
+      t: 0,
+      biteAt: 1.2 + Math.random() * 2.2,   // 等得久一点，更考验耐心
+      big: Math.random() < 0.28,            // 28% 是大鱼，要连点两下
+      window: biteWindow(),
+    };
+    sfx('water');
+    toast('甩竿……耐心等鱼上钩', 'info');
+    return true;
+  }
+
+  function fishingTick(dt) {
+    if (!fishing) return;
+    fishing.t += dt;
+
+    if (fishing.phase === 'cast' && fishing.t >= fishing.biteAt) {
+      fishing.phase = 'bite';
+      fishing.t = 0;
+      fishPrompt(fishing.big ? '大鱼！点一下提竿' : '咬钩了！点一下收杆');
+      sfx('coin');
+      toast(fishing.big ? '有大家伙！快提竿' : '咬钩了！点一下水面', 'gold');
+      return;
+    }
+
+    if (fishing.phase === 'bite' && fishing.t > fishing.window) {
+      fishing = null;
+      fishPrompt(null);
+      toast('慢了半拍，鱼跑了……', 'warn');
+      sfx('error');
+      return;
+    }
+
+    if (fishing.phase === 'hooked' && fishing.t > 1.1) {
+      fishing = null;
+      fishPrompt(null);
+      toast('大鱼挣脱了……下次收线快一点', 'warn');
+      sfx('error');
+    }
+  }
+
+  /** 点击水面：提竿 / 收线 / 还没咬钩。返回 true 表示这次点击被钓鱼吃掉了 */
+  function clickFishing() {
+    if (!fishing) return false;
+
+    if (fishing.phase === 'cast') {
+      toast('再等等，鱼还没咬钩', 'info');
+      return true;
+    }
+
+    if (fishing.phase === 'bite') {
+      if (fishing.big) {
+        fishing.phase = 'hooked';
+        fishing.t = 0;
+        fishPrompt('稳住！再点一下收线');
+        sfx('coin');
+        toast('提竿成功！再点一下收线', 'gold');
+        return true;
+      }
+      landFish(false);
+      return true;
+    }
+
+    if (fishing.phase === 'hooked') {
+      landFish(true);
+      return true;
+    }
+    return false;
+  }
+
+  function landFish(big) {
+    const fish = state.pond.fish;
+    fishing = null;
+    fishPrompt(null);
+
+    state.pond.fish = Math.max(0, fish - 1);
+    state.pond.catches += 1;
+
+    const base = 25 + fish * 2 + Math.floor(Math.random() * 15);
+    const gain = big ? Math.round(base * 2.4) : base;
+
+    state.coins += gain;
+    addXp(big ? 8 : 4);
+
+    sfx('harvest');
+    FX.splash(POND_CENTER.x, POND_CENTER.y);
+    FX.coinsAt(POND_CENTER.x, POND_CENTER.y - 16, gain);
+
+    let msg = (big ? '钓到一条大鱼！' : '钓到一条鱼！') + '+' + gain + ' 金币';
+    if (state.pond.catches % GEM_CATCHES === 0) {
+      state.inventory.gems += 1;
+      msg += '　还钓到一颗红宝石！';
+      sfx('levelup');
+      toast('钓满 ' + GEM_CATCHES + ' 次！获得红宝石 ×1', 'quest');
+    }
+    toast(msg, 'gold');
+    afterAction();
+  }
+
+  /* ---------------------------------------------------------------
+   * 十一、红宝石：让作物变成巨型作物
+   * --------------------------------------------------------------- */
+
+  function useGemOnCrop(index) {
+    const p = state.plots[index];
+    if (!p.crop) { toast('红宝石要用在作物上', 'warn'); sfx('error'); return; }
+    if (p.crop.giant) { toast('这株已经是巨型作物了', 'info'); sfx('error'); return; }
+    if (state.inventory.gems <= 0) {
+      toast('没有红宝石。钓满 ' + GEM_CATCHES + ' 次鱼就能得到一颗', 'warn');
+      sfx('error');
+      return;
+    }
+
+    state.inventory.gems -= 1;
+    p.crop.giant = true;
+    sfx('levelup');
+    const c = plotCenter(index);
+    FX.sparkle(c.x, c.y - 10);
+    toast('作物变成了巨型作物！卖价 ×' + GIANT_MULT, 'quest');
+    afterAction();
+  }
+
+  /* ---------------------------------------------------------------
+   * 十二、卖货 / 做饲料 / 治病
+   * --------------------------------------------------------------- */
+
+  function cropStackCount(giant) {
+    const bag = giant ? state.inventory.giantCrops : state.inventory.crops;
+    return CROP_IDS.reduce((n, id) => n + (bag[id] || 0), 0);
+  }
+
+  function cropCount() {
+    return cropStackCount(false) + cropStackCount(true);
+  }
+
+  /** 卖作物：giant 表示巨型作物，all 表示整摞一起卖 */
+  function sellCrop(id, giant, all) {
+    const bag = giant ? state.inventory.giantCrops : state.inventory.crops;
+    const have = bag[id] || 0;
+    if (!have) return 0;
+
+    const n = all ? have : 1;
+    const price = CROPS[id].sell * (giant ? GIANT_MULT : 1);
+    bag[id] = have - n;
+    if (!bag[id]) delete bag[id];
+
+    state.coins += price * n;
+    state.stats.earned += price * n;
+    sfx('coin');
+    toast('卖出' + CROPS[id].name + (giant ? '（巨型）' : '') + ' ×' + n + '　+' + price * n + ' 金币', 'gold');
+    afterAction();
+    return price * n;
+  }
+
+  function sellAllCrops() {
+    let total = 0;
+    let count = 0;
+
+    [false, true].forEach((giant) => {
+      const bag = giant ? state.inventory.giantCrops : state.inventory.crops;
+      CROP_IDS.forEach((id) => {
+        const n = bag[id] || 0;
+        if (!n) return;
+        total += CROPS[id].sell * (giant ? GIANT_MULT : 1) * n;
+        count += n;
+        bag[id] = 0;
+      });
+    });
+
+    if (!count) {
+      toast('背包里还没有可以卖的作物', 'info');
+      sfx('error');
+      return 0;
+    }
+
+    state.coins += total;
+    state.stats.earned += total;
+    sfx('coin');
+    toast('卖出 ' + count + ' 个作物　+' + total + ' 金币', 'gold');
+    afterAction();
+    return total;
+  }
+
+  /** 把虫子做成鸡饲料 */
+  function makeFeed(all) {
+    const bugs = state.inventory.bugs || 0;
+    if (bugs < BUGS_PER_FEED) {
+      toast('虫子不够，要 ' + BUGS_PER_FEED + ' 只才能做 1 份饲料', 'warn');
+      sfx('error');
+      return false;
+    }
+
+    const n = all ? Math.floor(bugs / BUGS_PER_FEED) : 1;
+    state.inventory.bugs = bugs - n * BUGS_PER_FEED;
+    state.inventory.feed = (state.inventory.feed || 0) + n;
+
+    sfx('plant');
+    toast('用 ' + (n * BUGS_PER_FEED) + ' 只虫子做了 ' + n + ' 份鸡饲料', 'good');
+    afterAction();
+    return true;
+  }
+
+  /** 用药水治一株生病的作物 */
+  function cureCrop(index) {
+    const p = state.plots[index];
+    if (!p.crop) { toast('这里没有作物', 'warn'); sfx('error'); return; }
+    if (!p.sick) { toast('这株作物很健康，不用治病', 'info'); sfx('error'); return; }
+    if ((state.inventory.potions || 0) <= 0) { toast('没有药水了，去商店买一些吧', 'warn'); sfx('error'); return; }
+
+    state.inventory.potions -= 1;
+    p.sick = false;
+    p.sickDays = 0;
+    sfx('water');
+    const c = plotCenter(index);
+    FX.sparkle(c.x, c.y - 8);
+    toast('喷了药水，作物精神多了', 'good');
+    afterAction();
+  }
+
+  /* ---------------------------------------------------------------
+   * 十三、商店 / 背包
+   * --------------------------------------------------------------- */
+
+  function owned(item) {
+    const e = item.effect;
+    if (e.type === 'upgrade') {
+      return e.key === 'sprinkler' ? state.tools.sprinkler : state.tools[e.key] >= e.value;
+    }
+    if (e.type === 'decor') return state.decor.indexOf(e.id) >= 0;
+    if (e.type === 'expand') return state.unlocked >= EXPANSIONS[e.index].need;
+    return false;
+  }
+
+  function buy(itemId) {
+    const item = SHOP.filter((s) => s.id === itemId)[0];
+    if (!item) return false;
+
+    if (owned(item)) { toast('这个已经拥有啦', 'info'); return false; }
+
+    if (item.effect.type === 'expand') {
+      const need = item.effect.index;
+      const prev = need === 0 ? 8 : EXPANSIONS[need - 1].need;
+      if (state.unlocked !== prev) { toast('请先完成上一块扩建', 'warn'); sfx('error'); return false; }
+    }
+
+    if (state.coins < item.price) {
+      toast('金币不够，先去收获一些作物吧', 'warn');
+      sfx('error');
+      return false;
+    }
+
+    state.coins -= item.price;
+
+    const e = item.effect;
+    if (e.type === 'seed') {
+      state.inventory.seeds[e.crop] = (state.inventory.seeds[e.crop] || 0) + e.qty;
+    } else if (e.type === 'fert') {
+      state.inventory.fert += e.qty;
+    } else if (e.type === 'item') {
+      state.inventory[e.key] = (state.inventory[e.key] || 0) + e.qty;
+    } else if (e.type === 'chicken') {
+      const NAMES = ['小白', '小黄', '小黑', '小花', '小豆', '小灰', '小圆'];
+      state.coop.chickens.push({
+        name: NAMES[state.coop.chickens.length % NAMES.length] + (state.coop.chickens.length >= NAMES.length ? '二世' : ''),
+        days: 1, fed: false, super: false,
+      });
+    } else if (e.type === 'upgrade') {
+      if (e.key === 'sprinkler') state.tools.sprinkler = true;
+      else state.tools[e.key] = e.value;
+    } else if (e.type === 'decor') {
+      if (state.decor.indexOf(e.id) < 0) state.decor.push(e.id);
+      if (typeof Art !== 'undefined') Art.clearCache();
+    } else if (e.type === 'expand') {
+      state.unlocked = EXPANSIONS[e.index].need;
+    }
+
+    sfx('coin');
+    toast('购买成功：' + item.name, 'gold');
+    afterAction();
+    return true;
+  }
+
+  /* ---------------------------------------------------------------
+   * 十四、给界面用的小工具
+   * --------------------------------------------------------------- */
+
+  function timeString() {
+    const h = Math.floor(state.clock / 60);
+    const m = Math.floor(state.clock % 60);
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function dateText() {
+    const d = ((state.day - 1) % DAYS_PER_SEASON) + 1;
+    return SEASONS[state.season] + '季 · 第' + d + '天';
+  }
+
+  function weatherId() { return state.weather; }
+  function weatherText() { return WEATHER_TEXT[state.weather]; }
+
+  /** 鼠标悬停时显示的提示信息 */
+  function plotInfo(index) {
+    const p = state.plots[index];
+    if (!p) return null;
+
+    if (!isUnlocked(index)) {
+      return { title: '未开垦的土地', lines: ['在「农场管理」里扩建，就能在这里种东西'] };
+    }
+    if (!p.tilled) {
+      return { title: '草地', lines: ['用「锄头」翻土，就能变成耕地'] };
+    }
+    if (!p.crop) {
+      return { title: '耕地', lines: [p.wet > 0 ? '土壤湿润 💧' : '土壤干燥', '选「种子袋」点击这里播种'] };
+    }
+
+    const def = CROPS[p.crop.id];
+    const st = stageOf(p.crop);
+    const lines = [
+      '阶段：' + STAGES[st],
+      '生长：' + Math.floor(p.crop.growth * 100) + '%',
+    ];
+
+    if (p.crop.giant) lines.push('★ 巨型作物，卖价 ×' + GIANT_MULT);
+    if (p.sick) lines.push('生病了！生长几乎停下（用药水治疗，连续病 ' + SICK_DAYS_TO_DIE + ' 天会枯死）');
+
+    if (p.crop.growth >= 1) {
+      const gain = def.sell * (p.crop.giant ? GIANT_MULT : 1);
+      lines.push('已成熟，点击收获（' + gain + ' 金币）');
+    } else {
+      const sec = (1 - p.crop.growth) * def.growH * 60 / MIN_PER_SEC / growthMult(p);
+      lines.push('还需约 ' + fmtDur(sec));
+      if (p.wet > 0) lines.push('💧 土壤湿润，生长加速');
+      else lines.push('土壤干燥，浇水能长得更快');
+      if (p.fert > 0) lines.push('施肥中，生长大幅加速');
+      if (p.weed) lines.push('有杂草，生长变慢（用镰刀清理）');
+      if (p.pest) lines.push('有害虫！生长变慢（用捕虫网捉掉）');
+    }
+    return { title: def.name, lines };
+  }
+
+  /* ---------------------------------------------------------------
+   * 十五、对外接口
+   * --------------------------------------------------------------- */
+
+  function init() {
+    load();
+    if (typeof Sound !== 'undefined') Sound.setEnabled(state.settings.sound !== false);
+    return state;
+  }
+
+  function reset() {
+    state = freshState();
+    genQuests();
+    if (typeof Art !== 'undefined') Art.clearCache();
+    save();
+    notify();
+  }
+
+  function selectTool(id) {
+    if (!TOOLS.some((t) => t.id === id)) return;
+    if (state.selectedTool === id) return;
+    state.selectedTool = id;
+    sfx('click');
+    notify();
+    save();
+  }
+
+  function selectSeed(id) {
+    if (!CROPS[id]) return;
+    state.selectedSeed = id;
+    sfx('click');
+    notify();
+    save();
+  }
+
+  function toggleSound() {
+    state.settings.sound = !state.settings.sound;
+    Sound.setEnabled(state.settings.sound);
+    if (state.settings.sound) sfx('click');
+    notify();
+    save();
+    return state.settings.sound;
+  }
+
+  return {
+    get state() { return state; },
+    get fishing() { return fishing; },
+    init, reset, tick,
+    clickPlot, plotInfo,
+    selectTool, selectSeed, toggleSound,
+    buy, owned, isUnlocked,
+    feedChicken, feedAllChickens, collectEggs, roastChicken, dressChicken,
+    feedFish, startFishing, clickFishing,
+    sellCrop, sellAllCrops, cropCount, makeFeed, cureCrop,
+    timeString, dateText, weatherId, weatherText, stageOf,
+    STAGES, FX, fx,
+    save,
+  };
+})();
+
+</script>
+<script>
+'use strict';
+/* =========================================================================
+ * ui.js —— 所有 DOM 界面：顶栏、工具栏、侧边栏、弹窗、提示
+ * ========================================================================= */
+
+const UI = (function () {
+
+  const $ = (id) => document.getElementById(id);
+
+  let el = {};
+  let modalType = null;
+  let modalTab = 'seeds';
+  let lastQuestSig = '';
+  let lastCropSig = '';
+  let lastSeedSig = '';
+  let lastWeather = '';
+
+  /* ---------------------------------------------------------------
+   * 小工具
+   * --------------------------------------------------------------- */
+
+  /** 把缓存好的图标复制一份（同一个 canvas 不能同时插到两个地方） */
+  function iconEl(kind, id, size) {
+    const src = Art.icon(kind, id);
+    const c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    c.className = 'ico';
+    const s = size || 24;
+    c.style.width = s + 'px';
+    c.style.height = s + 'px';
+    return c;
+  }
+
+  /** 把 HTML 里 <span data-icon="crop:radish"> 替换成真正的图标 */
+  function hydrateIcons(root) {
+    root.querySelectorAll('[data-icon]').forEach((node) => {
+      const pair = node.getAttribute('data-icon').split(':');
+      node.appendChild(iconEl(pair[0], pair[1], Number(node.getAttribute('data-size')) || 26));
+    });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  /* ---------------------------------------------------------------
+   * 一、初始化
+   * --------------------------------------------------------------- */
+
+  function init() {
+    el = {
+      season: $('hudSeason'),
+      day: $('hudDay'),
+      clock: $('hudClock'),
+      coins: $('hudCoins'),
+      level: $('hudLevel'),
+      xp: $('hudXp'),
+      weatherText: $('hudWeatherText'),
+      weatherIcon: $('icoWeather'),
+      toolbar: $('toolbar'),
+      seedbar: $('seedbar'),
+      questList: $('questList'),
+      questDay: $('questDay'),
+      cropList: $('cropList'),
+      tip: $('tipText'),
+      toasts: $('toasts'),
+      tooltip: $('tooltip'),
+      stage: $('stage'),
+      fishPrompt: $('fishPrompt'),
+      fishPromptText: $('fishPromptText'),
+      modalRoot: $('modalRoot'),
+      btnSound: $('btnSound'),
+      btnHelp: $('btnHelp'),
+    };
+
+    buildToolbar();
+    bindGlobal();
+    refresh();
+
+    if (!Game.state.tutorialSeen) {
+      setTimeout(() => openModal('help'), 400);
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 二、工具栏
+   * --------------------------------------------------------------- */
+
+  function buildToolbar() {
+    el.toolbar.innerHTML = '';
+    TOOLS.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.className = 'tool';
+      btn.dataset.tool = t.id;
+      btn.title = t.desc;
+
+      btn.appendChild(iconEl('tool', t.id, 30));
+
+      const label = document.createElement('span');
+      label.className = 'tool-name';
+      label.textContent = t.name;
+      btn.appendChild(label);
+
+      const key = document.createElement('i');
+      key.className = 'tool-key';
+      key.textContent = t.key;
+      btn.appendChild(key);
+
+      if (t.id === 'gem' || t.id === 'potion') {
+        const key = t.id === 'gem' ? 'gems' : 'potions';
+        const badge = document.createElement('em');
+        badge.className = 'tool-badge';
+        badge.dataset.badge = key;
+        badge.textContent = String(Game.state.inventory[key] || 0);
+        btn.appendChild(badge);
+      }
+
+      btn.addEventListener('click', () => {
+        Game.selectTool(t.id);
+        UI.refresh();
+      });
+
+      el.toolbar.appendChild(btn);
+    });
+  }
+
+  function buildSeedbar() {
+    const seeds = Game.state.inventory.seeds;
+    const sig = Game.state.selectedSeed + '|' + CROP_IDS.map((id) => seeds[id] || 0).join(',');
+    if (sig === lastSeedSig && el.seedbar.children.length) return;
+    lastSeedSig = sig;
+
+    el.seedbar.innerHTML = '';
+
+    CROP_IDS.forEach((id) => {
+      const n = seeds[id] || 0;
+      const btn = document.createElement('button');
+      btn.className = 'seed-chip' + (Game.state.selectedSeed === id ? ' active' : '') + (n <= 0 ? ' empty' : '');
+      btn.title = CROPS[id].name + '种子';
+      btn.appendChild(iconEl('crop', id, 22));
+
+      const name = document.createElement('span');
+      name.textContent = CROPS[id].name;
+      btn.appendChild(name);
+
+      const cnt = document.createElement('b');
+      cnt.textContent = '×' + n;
+      btn.appendChild(cnt);
+
+      btn.addEventListener('click', () => {
+        Game.selectSeed(id);
+        UI.refresh();
+        if (n <= 0) toast('没有' + CROPS[id].name + '种子了，去商店买一包吧', 'warn');
+      });
+
+      el.seedbar.appendChild(btn);
+    });
+  }
+
+  /* ---------------------------------------------------------------
+   * 三、刷新界面
+   * --------------------------------------------------------------- */
+
+  function refresh() {
+    const s = Game.state;
+    if (!s) return;
+
+    el.season.textContent = SEASONS[s.season];
+    el.day.textContent = s.day;
+    el.clock.textContent = Game.timeString();
+    el.coins.textContent = s.coins;
+    el.level.textContent = s.level;
+
+    const need = 50 + (s.level - 1) * 40;
+    el.xp.style.width = Math.min(100, (s.xp / need) * 100) + '%';
+
+    if (lastWeather !== s.weather) {
+      lastWeather = s.weather;
+      el.weatherText.textContent = Game.weatherText();
+      const ico = iconEl('weather', s.weather, 20);
+      ico.id = 'icoWeather';
+      el.weatherIcon.replaceWith(ico);
+      el.weatherIcon = ico;
+    }
+
+    // 工具栏选中态
+    el.toolbar.querySelectorAll('.tool').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tool === s.selectedTool);
+    });
+
+    const gemBadge = el.toolbar.querySelectorAll('.tool-badge');
+    gemBadge.forEach((b) => {
+      const n = s.inventory[b.dataset.badge] || 0;
+      b.textContent = String(n);
+      b.style.display = n > 0 ? 'inline-block' : 'none';
+    });
+
+    // 种子条
+    el.seedbar.classList.toggle('hidden', s.selectedTool !== 'seed');
+    if (s.selectedTool === 'seed') buildSeedbar();
+
+    refreshQuests();
+    refreshCrops();
+    refreshTip();
+
+    if (el.btnSound) el.btnSound.textContent = s.settings.sound ? '♪' : '✕';
+  }
+
+  function refreshQuests() {
+    const s = Game.state;
+    const sig = s.day + '|' + s.quests.map((q) => q.progress + (q.done ? 'd' : '')).join(',');
+    if (sig === lastQuestSig) return;
+    lastQuestSig = sig;
+
+    el.questDay.textContent = '第' + s.day + '天';
+    el.questList.innerHTML = '';
+
+    if (!s.quests.length) {
+      el.questList.innerHTML = '<p class="empty">今天没有任务</p>';
+      return;
+    }
+
+    s.quests.forEach((q) => {
+      const row = document.createElement('div');
+      row.className = 'quest' + (q.done ? ' done' : '');
+      row.innerHTML =
+        '<div class="quest-top">' +
+          '<span class="quest-text">' + esc(q.text) + '</span>' +
+          '<span class="quest-reward">+' + q.coins + '</span>' +
+        '</div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, (q.progress / q.target) * 100) + '%"></i></div>' +
+        '<div class="quest-num">' + Math.min(q.progress, q.target) + ' / ' + q.target + '</div>';
+      el.questList.appendChild(row);
+    });
+  }
+
+  function refreshCrops() {
+    const s = Game.state;
+    const planted = [];
+    s.plots.forEach((p, i) => { if (p.crop) planted.push({ p, i }); });
+
+    const sig = planted.map(({ p, i }) =>
+      i + ':' + p.crop.id + ':' + Game.stageOf(p.crop) + (p.wet > 0 ? 'w' : '') + (p.pest ? 'p' : '') + (p.weed ? 'g' : '')
+    ).join('|');
+
+    if (sig === lastCropSig) return;
+    lastCropSig = sig;
+
+    el.cropList.innerHTML = '';
+    if (!planted.length) {
+      el.cropList.innerHTML = '<p class="empty">还没有种下任何作物<br>先用锄头翻土，再播下种子吧</p>';
+      return;
+    }
+
+    planted.slice(0, 8).forEach(({ p, i }) => {
+      const def = CROPS[p.crop.id];
+      const st = Game.stageOf(p.crop);
+      const mature = p.crop.growth >= 1;
+
+      const row = document.createElement('div');
+      row.className = 'crop-row' + (mature ? ' ready' : '');
+
+      const ico = iconEl('crop', p.crop.id, 22);
+      row.appendChild(ico);
+
+      const mid = document.createElement('div');
+      mid.className = 'crop-mid';
+      mid.innerHTML =
+        '<div class="crop-name">' + def.name +
+          '<span class="crop-stage">' + (mature ? '可收获' : Game.STAGES[st]) + '</span></div>' +
+        '<div class="bar small"><i style="width:' + Math.floor(p.crop.growth * 100) + '%"></i></div>';
+      row.appendChild(mid);
+
+      const flags = document.createElement('div');
+      flags.className = 'crop-flags';
+      if (p.wet > 0) flags.innerHTML += '<span class="flag wet">水</span>';
+      if (p.fert > 0) flags.innerHTML += '<span class="flag fert">肥</span>';
+      if (p.weed) flags.innerHTML += '<span class="flag bad">草</span>';
+      if (p.pest) flags.innerHTML += '<span class="flag bad">虫</span>';
+      row.appendChild(flags);
+
+      el.cropList.appendChild(row);
+    });
+
+    if (planted.length > 8) {
+      const more = document.createElement('p');
+      more.className = 'empty';
+      more.textContent = '还有 ' + (planted.length - 8) + ' 株作物…';
+      el.cropList.appendChild(more);
+    }
+  }
+
+  function refreshTip() {
+    const s = Game.state;
+    let txt;
+
+    if (s.coop.eggs > 0) txt = '鸡舍里有 ' + s.coop.eggs + ' 个鸡蛋可以收了。';
+    else if (s.plots.some((p) => p.crop && p.sick)) txt = '有作物生病了（头顶紫色气泡），切到「药水」治好它。';
+    else if (s.plots.some((p) => p.crop && p.crop.growth >= 1)) txt = '有作物成熟啦！点一下收进背包，再去商店卖钱。';
+    else if (s.plots.some((p) => p.pest)) txt = '作物上出现了害虫，切到捕虫网点掉它。';
+    else if (s.plots.some((p) => p.weed)) txt = '田里长了杂草，用镰刀清理，不然长得慢。';
+    else if (s.plots.some((p) => p.crop && p.wet <= 0)) txt = '有些作物口渴了，切到水壶给它们浇水。';
+    else if (!s.plots.some((p) => p.tilled)) txt = '先用锄头把草地翻成耕地，才能播种。';
+    else if (Game.cropCount() > 0 && s.coins < 100) txt = '背包里有作物，去「商店 → 出售」卖钱吧。';
+    else if (Object.keys(s.inventory.seeds).every((k) => !s.inventory.seeds[k])) txt = '种子用完啦，去商店补充一些吧。';
+    else txt = '按住不放没关系的，一格一格慢慢种，这就是农场生活。';
+
+    if (el.tip.textContent !== txt) el.tip.textContent = txt;
+  }
+
+  /* ---------------------------------------------------------------
+   * 四、提示：toast / 飘字 / tooltip
+   * --------------------------------------------------------------- */
+
+  function toast(msg, type) {
+    if (!el.toasts) return;
+    const d = document.createElement('div');
+    d.className = 'toast ' + (type || 'info');
+    d.textContent = msg;
+    el.toasts.appendChild(d);
+
+    while (el.toasts.children.length > 4) el.toasts.removeChild(el.toasts.firstChild);
+
+    setTimeout(() => {
+      d.classList.add('out');
+      setTimeout(() => d.remove(), 320);
+    }, 2200);
+  }
+
+  function floatText(x, y, str, color) {
+    if (!el.stage) return;
+    const d = document.createElement('div');
+    d.className = 'float-text';
+    d.textContent = str;
+    d.style.left = (x / VIEW_W * 100) + '%';
+    d.style.top = (y / VIEW_H * 100) + '%';
+    d.style.color = color || '#fff';
+    el.stage.appendChild(d);
+    setTimeout(() => d.remove(), 1200);
+  }
+
+  function showTooltip(info, cx, cy) {
+    const t = el.tooltip;
+    t.innerHTML = '<b>' + esc(info.title) + '</b>' + info.lines.map((l) => '<span>' + esc(l) + '</span>').join('');
+    t.classList.remove('hidden');
+
+    const pad = 14;
+    const r = t.getBoundingClientRect();
+    let x = cx + pad;
+    let y = cy + pad;
+    if (x + r.width > window.innerWidth - 8) x = cx - r.width - pad;
+    if (y + r.height > window.innerHeight - 8) y = cy - r.height - pad;
+    t.style.left = x + 'px';
+    t.style.top = y + 'px';
+  }
+
+  function hideTooltip() {
+    el.tooltip.classList.add('hidden');
+  }
+
+  /** 钓鱼咬钩时，画面上方弹出的大提示 */
+  function showFishPrompt(on, text) {
+    if (!el.fishPrompt) return;
+    el.fishPrompt.classList.toggle('hidden', !on);
+    if (on && text && el.fishPromptText) el.fishPromptText.textContent = text;
+  }
+
+  /* ---------------------------------------------------------------
+   * 五、弹窗
+   * --------------------------------------------------------------- */
+
+  function openModal(kind) {
+    modalType = kind;
+    if (kind === 'shop') modalTab = Game.cropCount() > 0 ? 'sell' : 'seeds';
+    renderModal();
+    el.modalRoot.classList.remove('hidden');
+    Sound.play('click');
+  }
+
+  function closeModal() {
+    if (modalType === 'help' && !Game.state.tutorialSeen) {
+      Game.state.tutorialSeen = true;
+      Game.save();
+    }
+    modalType = null;
+    el.modalRoot.classList.add('hidden');
+    el.modalRoot.innerHTML = '';
+  }
+
+  function renderModal() {
+    if (!modalType) return;
+    const root = el.modalRoot;
+
+    if (modalType === 'shop') root.innerHTML = shopHTML();
+    else if (modalType === 'bag') root.innerHTML = bagHTML();
+    else if (modalType === 'farm') root.innerHTML = farmHTML();
+    else if (modalType === 'coop') root.innerHTML = coopHTML();
+    else if (modalType === 'pond') root.innerHTML = pondHTML();
+    else if (modalType === 'help') root.innerHTML = helpHTML();
+
+    hydrateIcons(root);
+    bindModal();
+  }
+
+  function modalShell(title, body, extra) {
+    return '' +
+      '<div class="modal-mask"></div>' +
+      '<div class="modal">' +
+        '<div class="modal-head">' +
+          '<span class="modal-title">' + title + '</span>' +
+          '<span class="modal-coins"><span class="ico" data-icon="coin:coin" data-size="18"></span>' + Game.state.coins + '</span>' +
+          '<button class="modal-x" data-close>×</button>' +
+        '</div>' +
+        (extra || '') +
+        '<div class="modal-body">' + body + '</div>' +
+      '</div>';
+  }
+
+  /** 背包里所有作物的总价 */
+  function bagValue(s) {
+    let v = 0;
+    CROP_IDS.forEach((id) => {
+      v += (s.inventory.crops[id] || 0) * CROPS[id].sell;
+      v += (s.inventory.giantCrops[id] || 0) * CROPS[id].sell * GIANT_MULT;
+    });
+    return v;
+  }
+
+  function sellHTML(s) {
+    const rows = [];
+
+    const push = (id, n, giant) => {
+      const price = CROPS[id].sell * (giant ? GIANT_MULT : 1);
+      rows.push(
+        '<div class="shop-item">' +
+          '<span class="ico big" data-icon="crop:' + id + '" data-size="30"></span>' +
+          '<div class="shop-info"><b>' + CROPS[id].name + (giant ? '（巨型）' : '') +
+            ' <em class="cnt">×' + n + '</em></b>' +
+            '<span>收购价 ' + price + ' 金币 / 个</span></div>' +
+          '<button class="buy" data-sell="' + id + '" data-giant="' + (giant ? 1 : 0) + '">卖1</button>' +
+          '<button class="buy soft" data-sellstack="' + id + '" data-giant="' + (giant ? 1 : 0) + '">全卖</button>' +
+        '</div>'
+      );
+    };
+
+    CROP_IDS.forEach((id) => { const n = s.inventory.crops[id] || 0; if (n > 0) push(id, n, false); });
+    CROP_IDS.forEach((id) => { const n = s.inventory.giantCrops[id] || 0; if (n > 0) push(id, n, true); });
+
+    if (!rows.length) {
+      return '<p class="empty">背包里还没有作物<br>先去田里收获一些，再回来卖钱</p>';
+    }
+
+    return '<div class="sell-head">' +
+        '<div class="sell-sum"><b>' + Game.cropCount() + ' 个作物</b><span>共值 ' + bagValue(s) + ' 金币</span></div>' +
+        '<button class="buy wide" data-selleverything>全部卖出</button>' +
+      '</div>' +
+      '<div class="shop-list">' + rows.join('') + '</div>';
+  }
+
+  function shopHTML() {
+    const s = Game.state;
+    const tabs = [
+      { id: 'sell', label: '出售' },
+      { id: 'seeds', label: '种子' },
+      { id: 'tools', label: '工具' },
+      { id: 'decor', label: '装饰' },
+      { id: 'farm', label: '农田' },
+    ];
+
+    const tabBar = '<div class="tabs">' + tabs.map((t) =>
+      '<button class="tab' + (modalTab === t.id ? ' active' : '') + '" data-tab="' + t.id + '">' + t.label + '</button>'
+    ).join('') + '</div>';
+
+    if (modalTab === 'sell') {
+      return modalShell('杂货铺 · 收购站', sellHTML(s), tabBar);
+    }
+
+    let items = SHOP.filter((i) => i.group === modalTab);
+    if (modalTab === 'farm') {
+      // 农田标签页只显示「下一块」可以买的地，避免点到不能买的扩建
+      const nextIdx = EXPANSIONS.findIndex((e) => s.unlocked < e.need);
+      items = nextIdx < 0 ? [] : [SHOP.filter((i) => i.id === 'farm_' + nextIdx)[0]];
+    }
+
+    const list = items.map((item) => {
+      const isOwned = Game.owned(item);
+      const afford = s.coins >= item.price;
+      const ico = '<span class="ico big" data-icon="' + item.icon + '" data-size="30"></span>';
+
+      let btn;
+      if (isOwned) btn = '<button class="buy owned" disabled>已拥有</button>';
+      else if (!afford) btn = '<button class="buy poor" disabled>' + item.price + '</button>';
+      else btn = '<button class="buy" data-buy="' + item.id + '">' + item.price + '</button>';
+
+      return '<div class="shop-item">' + ico +
+        '<div class="shop-info"><b>' + esc(item.name) + '</b><span>' + esc(item.desc) + '</span></div>' +
+        btn + '</div>';
+    }).join('');
+
+    const tip = modalTab === 'farm'
+      ? '<p class="shop-hint">当前已开垦 ' + s.unlocked + ' / ' + (COLS * ROWS) + ' 块地' + (list ? '' : ' · 已经全部开垦完成！') + '</p>'
+      : '';
+
+    return modalShell('杂货铺', tip + '<div class="shop-list">' + (list || '<p class="empty">这片土地已经全部属于你了</p>') + '</div>', tabBar);
+  }
+
+  function bagHTML() {
+    const s = Game.state;
+
+    const seedRows = CROP_IDS.map((id) => {
+      const n = s.inventory.seeds[id] || 0;
+      return '<div class="bag-row">' +
+        '<span class="ico" data-icon="crop:' + id + '" data-size="24"></span>' +
+        '<div class="shop-info"><b>' + CROPS[id].name + '种子</b>' +
+          '<span>生长 ' + CROPS[id].growH + ' 小时 · 售价 ' + CROPS[id].sell + '</span></div>' +
+        '<span class="count">×' + n + '</span>' +
+      '</div>';
+    }).join('');
+
+    const toolRows =
+      '<div class="bag-row"><span class="ico" data-icon="tool:water" data-size="24"></span>' +
+        '<div class="shop-info"><b>水壶 · ' + (s.tools.waterLv >= 2 ? '铜制' : '普通') + '</b>' +
+        '<span>' + (s.tools.waterLv >= 2 ? '一次浇 3×3 的地' : '一次浇 1 块地') + '</span></div></div>' +
+      '<div class="bag-row"><span class="ico" data-icon="tool:hoe" data-size="24"></span>' +
+        '<div class="shop-info"><b>锄头 · ' + (s.tools.hoeLv >= 2 ? '铜制' : '普通') + '</b>' +
+        '<span>' + (s.tools.hoeLv >= 2 ? '一次翻 3×3 的地' : '一次翻 1 块地') + '</span></div></div>' +
+      (s.tools.sprinkler
+        ? '<div class="bag-row"><span class="ico" data-icon="tool:sprinkler" data-size="24"></span>' +
+          '<div class="shop-info"><b>清晨洒水器</b><span>每天清晨自动浇灌全部耕地</span></div></div>'
+        : '') +
+      '<div class="bag-row"><span class="ico" data-icon="tool:fert" data-size="24"></span>' +
+        '<div class="shop-info"><b>肥料</b><span>让作物长得更快</span></div>' +
+        '<span class="count">×' + s.inventory.fert + '</span></div>' +
+      '<div class="bag-row"><span class="ico" data-icon="tool:feed" data-size="24"></span>' +
+        '<div class="shop-info"><b>鸡饲料</b><span>在鸡舍里喂鸡，喂过的鸡第二天会下蛋</span></div>' +
+        '<span class="count">×' + (s.inventory.feed || 0) + '</span></div>' +
+      '<div class="bag-row"><span class="ico" data-icon="tool:fishfood" data-size="24"></span>' +
+        '<div class="shop-info"><b>鱼食</b><span>撒进池塘能吸引鱼群</span></div>' +
+        '<span class="count">×' + (s.inventory.fishfood || 0) + '</span></div>' +
+      '<div class="bag-row"><span class="ico" data-icon="tool:gem" data-size="24"></span>' +
+        '<div class="shop-info"><b>红宝石</b><span>钓满 ' + GEM_CATCHES + ' 次鱼的奖励。选中「红宝石」工具点作物，作物会变成巨型作物（卖价 ×' + GIANT_MULT + '）</span></div>' +
+        '<span class="count">×' + (s.inventory.gems || 0) + '</span></div>' +
+      '<div class="bag-row"><span class="ico" data-icon="tool:potion" data-size="24"></span>' +
+        '<div class="shop-info"><b>药水</b><span>选中「药水」工具点生病的作物，立刻治好</span></div>' +
+        '<span class="count">×' + (s.inventory.potions || 0) + '</span></div>' +
+      '<div class="bag-row"><span class="ico" data-icon="pest:bug" data-size="24"></span>' +
+        '<div class="shop-info"><b>虫子</b><span>捉虫得到的，去鸡舍可以做成鸡饲料</span></div>' +
+        '<span class="count">×' + (s.inventory.bugs || 0) + '</span></div>';
+
+    const cropRows = (() => {
+      const out = [];
+      CROP_IDS.forEach((id) => {
+        const n = s.inventory.crops[id] || 0;
+        if (!n) return;
+        out.push('<div class="bag-row"><span class="ico" data-icon="crop:' + id + '" data-size="24"></span>' +
+          '<div class="shop-info"><b>' + CROPS[id].name + '</b><span>收购价 ' + CROPS[id].sell + ' 金币 · 去商店「出售」页卖钱</span></div>' +
+          '<span class="count">×' + n + '</span></div>');
+      });
+      CROP_IDS.forEach((id) => {
+        const n = s.inventory.giantCrops[id] || 0;
+        if (!n) return;
+        out.push('<div class="bag-row"><span class="ico" data-icon="crop:' + id + '" data-size="24"></span>' +
+          '<div class="shop-info"><b>' + CROPS[id].name + '（巨型）</b><span>收购价 ' + (CROPS[id].sell * GIANT_MULT) + ' 金币</span></div>' +
+          '<span class="count">×' + n + '</span></div>');
+      });
+      return out.length ? out.join('') : '<p class="empty">还没有收获的作物</p>';
+    })();
+
+    return modalShell('背包',
+      '<h4 class="sec">种子</h4><div class="bag-list">' + seedRows + '</div>' +
+      '<h4 class="sec">收获的作物</h4><div class="bag-list">' + cropRows + '</div>' +
+      '<h4 class="sec">工具与道具</h4><div class="bag-list">' + toolRows + '</div>' +
+      '<h4 class="sec">已拥有的装饰</h4>' +
+      '<div class="bag-list">' + (s.decor.length
+        ? s.decor.map((k) => '<div class="bag-row"><span class="ico" data-icon="decor:' + k + '" data-size="24"></span>' +
+            '<div class="shop-info"><b>' + DECOR[k].name + '</b><span>' + DECOR[k].desc + '</span></div></div>').join('')
+        : '<p class="empty">还没有装饰，去商店看看吧</p>') + '</div>'
+    );
+  }
+
+  function farmHTML() {
+    const s = Game.state;
+    const next = EXPANSIONS.filter((e) => s.unlocked < e.need)[0];
+
+    const expandBox = next
+      ? '<div class="expand">' +
+          '<div class="expand-info"><b>扩建农田 · ' + next.label + '</b>' +
+          '<span>可种地块 ' + s.unlocked + ' → ' + next.need + ' 块</span></div>' +
+          '<button class="buy" data-buy="farm_' + EXPANSIONS.indexOf(next) + '">' + next.price + '</button>' +
+        '</div>'
+      : '<p class="empty">农田已经全部开垦完成，你拥有整片农场！</p>';
+
+    const stat = (label, v) => '<div class="stat"><b>' + v + '</b><span>' + label + '</span></div>';
+
+    return modalShell('农场管理',
+      expandBox +
+      '<h4 class="sec">农场统计</h4>' +
+      '<div class="stats">' +
+        stat('经营天数', s.day) +
+        stat('累计收获', s.stats.harvest) +
+        stat('播种次数', s.stats.planted) +
+        stat('捉虫数量', s.stats.pests) +
+        stat('清除杂草', s.stats.weeds) +
+        stat('累计收入', s.stats.earned) +
+      '</div>' +
+      '<h4 class="sec">其它</h4>' +
+      '<div class="danger-row">' +
+        '<button class="btn-grey" data-reset>重新开始（清空存档）</button>' +
+        '<span class="hint">会删掉所有进度，想清楚再点哦</span>' +
+      '</div>'
+    );
+  }
+
+  function coopHTML() {
+    const s = Game.state;
+    const eggs = s.coop.eggs;
+
+    const eggBox =
+      '<div class="coop-eggs">' +
+        '<div class="egg-info"><b>鸡蛋 × ' + eggs + '</b>' +
+          '<span>鸡要今天吃过饲料，第二天才会下蛋</span></div>' +
+        '<button class="buy" data-collect' + (eggs ? '' : ' disabled') + '>收取 +' + (eggs * EGG_PRICE) + '</button>' +
+      '</div>';
+
+    const cards = s.coop.chickens.map((c, i) => {
+      const fed = c.fed ? '<span class="tag ok">今天喂过了</span>' : '<span class="tag">还没喂</span>';
+      const hero = c.super ? '<span class="tag hero">超人装</span>' : '';
+      const canRoast = c.days >= ROAST_DAYS;
+
+      const roastBtn = canRoast
+        ? '<button class="mini danger" data-roast="' + i + '">做成烤鸡 +' + ROAST_PRICE + '</button>'
+        : '<button class="mini" disabled>养满 ' + ROAST_DAYS + ' 天才可做烤鸡</button>';
+
+      return '<div class="chicken-card">' +
+          '<div class="chicken-head"><b>' + esc(c.name) + '</b><span>第 ' + c.days + ' 天</span></div>' +
+          '<div class="chicken-tags">' + fed + hero + '</div>' +
+          '<div class="chicken-actions">' +
+            (c.fed ? '' : '<button class="mini" data-feed="' + i + '">喂食</button>') +
+            (c.super ? '' : '<button class="mini" data-dress="' + i + '">红宝石 · 超人装</button>') +
+            roastBtn +
+          '</div>' +
+        '</div>';
+    }).join('');
+
+    if (!s.coop.chickens.length) {
+      return modalShell('鸡舍', '<p class="empty">鸡舍空空的……<br>去商店买一只「小鸡」吧</p>');
+    }
+
+    const bugs = s.inventory.bugs || 0;
+    const bugBox =
+      '<div class="coop-eggs bug-box">' +
+        '<div class="egg-info"><b>虫子 × ' + bugs + '</b>' +
+          '<span>每 ' + BUGS_PER_FEED + ' 只虫子可以做 1 份鸡饲料</span></div>' +
+        '<button class="buy' + (bugs >= BUGS_PER_FEED ? '' : ' poor') + '" data-makefeed' + (bugs >= BUGS_PER_FEED ? '' : ' disabled') + '>做 1 份</button>' +
+        '<button class="buy soft' + (bugs >= BUGS_PER_FEED ? '' : ' poor') + '" data-makefeedall' + (bugs >= BUGS_PER_FEED ? '' : ' disabled') + '>全做</button>' +
+      '</div>';
+
+    return modalShell('鸡舍',
+      eggBox +
+      bugBox +
+      '<div class="coop-actions">' +
+        '<button class="btn-soft" data-feedall>一键喂食（饲料 ×' + s.inventory.feed + '）</button>' +
+      '</div>' +
+      '<h4 class="sec">我的鸡</h4>' +
+      '<div class="chicken-list">' + cards + '</div>' +
+      '<p class="shop-hint">喂过的鸡第二天下蛋 · 养满 ' + ROAST_DAYS + ' 天可以做烤鸡 · 红宝石能让它穿上超人装（每天下 2 个蛋）</p>'
+    );
+  }
+
+  function pondHTML() {
+    const s = Game.state;
+    const p = s.pond;
+    const prog = p.catches % GEM_CATCHES;
+
+    return modalShell('池塘',
+      '<div class="stats">' +
+        '<div class="stat"><b>' + p.fish + '</b><span>池塘里的鱼</span></div>' +
+        '<div class="stat"><b>' + p.catches + '</b><span>累计钓到</span></div>' +
+        '<div class="stat"><b>' + (s.inventory.gems || 0) + '</b><span>红宝石</span></div>' +
+      '</div>' +
+      '<div class="bar" style="margin-top:12px"><i style="width:' + (prog / GEM_CATCHES * 100) + '%"></i></div>' +
+      '<p class="shop-hint">再钓 ' + (GEM_CATCHES - prog) + ' 次就能拿到一颗红宝石（' + prog + '/' + GEM_CATCHES + '）</p>' +
+      '<div class="pond-actions">' +
+        '<button class="btn-soft" data-feedfish>喂鱼（鱼食 ×' + (s.inventory.fishfood || 0) + '）</button>' +
+        '<button class="buy wide" data-fish>抛竿钓鱼</button>' +
+      '</div>' +
+      '<p class="shop-hint">抛竿后等浮标下沉，看到「！」就点水面收杆</p>'
+    );
+  }
+
+  function helpHTML() {    return modalShell('玩法说明',
+      '<div class="help">' +
+        '<p><b>1. 翻土</b>　选「锄头」，点草地 → 变成耕地</p>' +
+        '<p><b>2. 播种</b>　选「种子袋」，在下方挑一种种子，点耕地</p>' +
+        '<p><b>3. 浇水</b>　选「水壶」点耕地，土变深就是浇好了，长得更快</p>' +
+        '<p><b>4. 照顾</b>　长草了用「镰刀」，有虫了用「捕虫网」（捉到的虫子会放进背包）</p>' +
+        '<p><b>5. 施肥</b>　「肥料」能让作物短时间长得飞快</p>' +
+        '<p><b>6. 收获</b>　作物成熟后点一下，收进背包</p>' +
+        '<p><b>7. 卖钱</b>　点「商店」→「出售」页，把背包里的作物卖掉换金币</p>' +
+        '<p><b>8. 治病</b>　作物有概率生病（头顶冒紫色气泡），生长几乎停下；用「药水」点一下治好。连着病 ' + SICK_DAYS_TO_DIE + ' 天会枯死</p>' +
+        '<p><b>9. 鸡舍</b>　点画面左下角的鸡舍：喂鸡 → 第二天下蛋 → 收鸡蛋换钱。捉到的虫子可以在这里做成鸡饲料，养满 ' + ROAST_DAYS + ' 天还能做成烤鸡</p>' +
+        '<p><b>10. 池塘</b>　点池塘可以喂鱼、钓鱼。咬钩后要马上点一下；遇到大鱼要连点两下。钓满 ' + GEM_CATCHES + ' 次会得到一颗红宝石</p>' +
+        '<p><b>11. 红宝石</b>　选中工具栏的「红宝石」点作物 → 作物变成巨型作物（卖价 ×' + GIANT_MULT + '）；在鸡舍里给鸡用 → 鸡穿上超人装</p>' +
+        '<p class="help-tip">金币可以去商店买种子、饲料、药水、升级工具、扩建农田。' +
+        '游戏每 3 分钟过完一天，会自动存档，关掉网页再打开进度还在。</p>' +
+        '<p class="help-tip">快捷键：数字键 1~8 切换工具。</p>' +
+      '</div>' +
+      '<button class="btn-main" data-close>开始种田</button>'
+    );
+  }
+
+  function bindModal() {
+    const root = el.modalRoot;
+
+    root.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
+    const mask = root.querySelector('.modal-mask');
+    if (mask) mask.addEventListener('click', closeModal);
+
+    root.querySelectorAll('[data-tab]').forEach((b) => {
+      b.addEventListener('click', () => {
+        modalTab = b.dataset.tab;
+        renderModal();
+      });
+    });
+
+    root.querySelectorAll('[data-buy]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (Game.buy(b.dataset.buy)) {
+          renderModal();
+          refresh();
+        }
+      });
+    });
+
+    const resetBtn = root.querySelector('[data-reset]');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm('真的要从头开始吗？所有进度都会清空。')) {
+          Game.reset();
+          closeModal();
+          toast('农场重新开始啦，加油！', 'good');
+          refresh();
+        }
+      });
+    }
+
+    /* ---- 卖货 ---- */
+    root.querySelectorAll('[data-sell]').forEach((b) => {
+      b.addEventListener('click', () => {
+        Game.sellCrop(b.dataset.sell, b.dataset.giant === '1', false);
+        renderModal();
+        refresh();
+      });
+    });
+
+    root.querySelectorAll('[data-sellstack]').forEach((b) => {
+      b.addEventListener('click', () => {
+        Game.sellCrop(b.dataset.sellstack, b.dataset.giant === '1', true);
+        renderModal();
+        refresh();
+      });
+    });
+
+    const sellEverything = root.querySelector('[data-selleverything]');
+    if (sellEverything) {
+      sellEverything.addEventListener('click', () => {
+        Game.sellAllCrops();
+        renderModal();
+        refresh();
+      });
+    }
+
+    /* ---- 鸡舍 ---- */
+    root.querySelectorAll('[data-feed]').forEach((b) => {
+      b.addEventListener('click', () => {
+        Game.feedChicken(Number(b.dataset.feed));
+        renderModal();
+        refresh();
+      });
+    });
+
+    const feedAllBtn = root.querySelector('[data-feedall]');
+    if (feedAllBtn) {
+      feedAllBtn.addEventListener('click', () => {
+        Game.feedAllChickens();
+        renderModal();
+        refresh();
+      });
+    }
+
+    const makeFeedBtn = root.querySelector('[data-makefeed]');
+    if (makeFeedBtn) {
+      makeFeedBtn.addEventListener('click', () => {
+        Game.makeFeed(false);
+        renderModal();
+        refresh();
+      });
+    }
+
+    const makeFeedAllBtn = root.querySelector('[data-makefeedall]');
+    if (makeFeedAllBtn) {
+      makeFeedAllBtn.addEventListener('click', () => {
+        Game.makeFeed(true);
+        renderModal();
+        refresh();
+      });
+    }
+
+    const collectBtn = root.querySelector('[data-collect]');
+    if (collectBtn) {
+      collectBtn.addEventListener('click', () => {
+        Game.collectEggs();
+        renderModal();
+        refresh();
+      });
+    }
+
+    root.querySelectorAll('[data-dress]').forEach((b) => {
+      b.addEventListener('click', () => {
+        Game.dressChicken(Number(b.dataset.dress));
+        renderModal();
+        refresh();
+      });
+    });
+
+    root.querySelectorAll('[data-roast]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.roast);
+        const c = Game.state.coop.chickens[i];
+        if (!c) return;
+        if (!confirm('真的要把「' + c.name + '」做成烤鸡吗？它会从鸡舍消失哦。')) return;
+        Game.roastChicken(i);
+        renderModal();
+        refresh();
+      });
+    });
+
+    /* ---- 池塘 ---- */
+    const fishBtn = root.querySelector('[data-fish]');
+    if (fishBtn) {
+      fishBtn.addEventListener('click', () => {
+        if (Game.startFishing()) closeModal();
+      });
+    }
+
+    const feedFishBtn = root.querySelector('[data-feedfish]');
+    if (feedFishBtn) {
+      feedFishBtn.addEventListener('click', () => {
+        Game.feedFish();
+        renderModal();
+        refresh();
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 六、全局按钮
+   * --------------------------------------------------------------- */
+
+  function bindGlobal() {
+    document.querySelectorAll('[data-modal]').forEach((b) => {
+      b.addEventListener('click', () => openModal(b.dataset.modal));
+    });
+
+    el.btnSound.addEventListener('click', () => {
+      const on = Game.toggleSound();
+      toast(on ? '音效已打开' : '音效已关闭', 'info');
+    });
+
+    el.btnHelp.addEventListener('click', () => openModal('help'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); hideTooltip(); return; }
+      if (modalType) return;
+      const tool = TOOLS.filter((t) => t.key === e.key)[0];
+      if (tool) { Game.selectTool(tool.id); refresh(); }
+    });
+  }
+
+  return {
+    init, refresh, toast, floatText, showTooltip, hideTooltip, showFishPrompt, openModal, closeModal,
+  };
+})();
+
+</script>
+<script>
+'use strict';
+/* =========================================================================
+ * main.js —— 渲染 + 输入
+ * 每一帧：推进游戏时间 → 更新小动物 → 把整个农场画出来
+ * ========================================================================= */
+
+const Main = (function () {
+
+  let canvas, ctx;
+  let last = 0;
+  let time = 0;
+  let uiTimer = 0;
+  let hoverIndex = -1;
+
+  /* 小动物（纯装饰，不参与存档） */
+  const chickens = [];
+  const butterflies = [];
+  const fireflies = [];
+
+  function makeChicken(x, y) {
+    return { x, y, tx: x, ty: y, dir: 1, t: Math.random() * 10, wait: Math.random() * 2, moving: false };
+  }
+
+  function initCritters() {
+    chickens.length = 0;
+    Game.state.coop.chickens.forEach((c, i) => {
+      chickens.push(makeChicken(150 + i * 52, 168 + (i % 2) * 12));
+    });
+
+    for (let i = 0; i < 2; i++) {
+      butterflies.push({ x: 60 + i * 120, y: 100, cx: 60 + i * 120, cy: 110, r: 26 + i * 10, a: Math.random() * 6, color: i ? '#f2c53d' : '#f6a0b0' });
+    }
+    for (let i = 0; i < 9; i++) {
+      fireflies.push({ x: 40 + Math.random() * 240, y: 60 + Math.random() * 120, a: Math.random() * 6, sp: 0.6 + Math.random() });
+    }
+  }
+
+  /** 鸡的数量跟着鸡舍走（烤掉一只就少一只） */
+  function syncChickens() {
+    const n = Game.state.coop.chickens.length;
+    while (chickens.length > n) chickens.pop();
+    while (chickens.length < n) {
+      chickens.push(makeChicken(150 + Math.random() * 120, 162 + Math.random() * 20));
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 一、小动物走动
+   * --------------------------------------------------------------- */
+
+  function updateCritters(dt) {
+    chickens.forEach((c) => {
+      c.t += dt;
+      if (c.wait > 0) {
+        c.wait -= dt;
+        c.moving = false;
+        return;
+      }
+      const dx = c.tx - c.x;
+      const dy = c.ty - c.y;
+      const d = Math.hypot(dx, dy);
+
+      if (d < 2) {
+        c.moving = false;
+        c.wait = 1.2 + Math.random() * 3.2;
+        c.tx = 110 + Math.random() * 190;
+        c.ty = 150 + Math.random() * 42;
+      } else {
+        c.moving = true;
+        const sp = 13;
+        c.x += (dx / d) * sp * dt;
+        c.y += (dy / d) * sp * dt;
+        c.dir = dx >= 0 ? 1 : -1;
+      }
+    });
+
+    const sunny = Game.state.weather === 'sunny';
+    butterflies.forEach((b) => {
+      b.a += dt * 0.9;
+      b.x = b.cx + Math.cos(b.a) * b.r;
+      b.y = b.cy + Math.sin(b.a * 1.7) * (b.r * 0.5);
+      b.visible = sunny;
+    });
+
+    const night = darkness() > 0.15;
+    fireflies.forEach((f) => {
+      f.a += dt * f.sp;
+      f.x += Math.cos(f.a * 1.3) * 6 * dt;
+      f.y += Math.sin(f.a * 1.1) * 5 * dt;
+      f.visible = night;
+    });
+  }
+
+  /* ---------------------------------------------------------------
+   * 二、昼夜与天气
+   * --------------------------------------------------------------- */
+
+  function darkness() {
+    const h = Game.state.clock / 60;   // 6 → 24
+    if (h < 7) return 0.34 * Math.max(0, 1 - (h - 6));
+    if (h < 16.5) return 0;
+    if (h < 20) return ((h - 16.5) / 3.5) * 0.56;
+    if (h < 22) return 0.56;
+    return 0.56 + ((h - 22) / 2) * 0.07;
+  }
+
+  /** 黄昏的暖光强度（0~1），让落日和蓝调时刻交替出现 */
+  function duskWarmth() {
+    const h = Game.state.clock / 60;
+    if (h < 16 || h > 20) return 0;
+    const up = Math.min(1, (h - 16) / 1.5);
+    const down = h > 18.5 ? Math.max(0, 1 - (h - 18.5) / 1.5) : 1;
+    return up * down;
+  }
+
+  function drawNight(g) {
+    const d = darkness();
+    if (d <= 0.01) return;
+
+    g.fillStyle = 'rgba(22, 28, 66, ' + d.toFixed(3) + ')';
+    g.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    const glow = Math.min(1, d * 1.8);
+
+    // 小屋窗户
+    g.fillStyle = 'rgba(255, 214, 130, ' + (0.60 * glow).toFixed(3) + ')';
+    g.fillRect(18, 44, 12, 11);
+    g.fillRect(60, 44, 12, 11);
+    g.fillStyle = 'rgba(255, 206, 120, ' + (0.13 * glow).toFixed(3) + ')';
+    g.fillRect(10, 36, 28, 27);
+    g.fillRect(52, 36, 28, 27);
+
+    // 石灯笼
+    if (Game.state.decor.indexOf('lantern') >= 0) {
+      const L = DECOR.lantern;
+      g.fillStyle = 'rgba(255, 216, 150, ' + (0.75 * glow).toFixed(3) + ')';
+      g.fillRect(L.x - 2, L.y, 5, 6);
+      g.fillStyle = 'rgba(255, 210, 140, ' + (0.16 * glow).toFixed(3) + ')';
+      g.fillRect(L.x - 10, L.y - 9, 21, 25);
+    }
+  }
+
+  function drawWeather(g) {
+    const w = Game.state.weather;
+
+    if (w === 'cloudy') {
+      g.fillStyle = 'rgba(140, 158, 178, 0.10)';
+      g.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
+
+    if (w === 'rain') {
+      g.fillStyle = 'rgba(60, 82, 116, 0.16)';
+      g.fillRect(0, 0, VIEW_W, VIEW_H);
+
+      g.fillStyle = 'rgba(190, 216, 238, 0.55)';
+      for (let i = 0; i < 90; i++) {
+        const x = ((i * 41 + time * 160) % (VIEW_W + 40)) - 20;
+        const y = ((i * 67 + time * 300) % (VIEW_H + 40)) - 20;
+        g.fillRect(x, y, 1, 4);
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 三、把整个农场画出来
+   * --------------------------------------------------------------- */
+
+  function draw() {
+    const st = Game.state;
+
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.drawImage(Art.scene(st.season, st.decor), 0, 0);
+
+    // 池塘里游动的小鱼（鱼越多，画面里越多）
+    const pond = SCENE.pond;
+    const fishCount = Math.min(8, Math.max(0, st.pond.fish));
+    for (let i = 0; i < fishCount; i++) {
+      const a = time * (0.55 + (i % 3) * 0.1) + i * 1.9;
+      const rx = pond.w * 0.24 * (0.55 + (i % 3) * 0.2);
+      const ry = pond.h * 0.24 * (0.5 + (i % 2) * 0.5);
+      const fx = pond.x + pond.w / 2 + Math.cos(a) * rx;
+      const fy = pond.y + pond.h / 2 + Math.sin(a * 1.3) * ry;
+      const dir = -Math.sin(a) >= 0 ? 1 : -1;
+      Art.drawFish(ctx, fx, fy, dir, i % 2 ? '#e8a34a' : '#f5cb47');
+    }
+
+    // 土地
+    for (let i = 0; i < st.plots.length; i++) {
+      const p = st.plots[i];
+      const x = FIELD_X + (i % COLS) * TILE;
+      const y = FIELD_Y + Math.floor(i / COLS) * TILE;
+
+      let kind = 'grass';
+      if (!Game.isUnlocked(i)) kind = 'locked';
+      else if (p.tilled) kind = p.wet > 0 ? 'wet' : 'tilled';
+
+      ctx.drawImage(Art.soilSprite(kind), x, y);
+    }
+
+    // 作物 / 杂草 / 害虫（按行从后往前画，前面的会挡住后面的）
+    const giants = [];
+    const sickSpots = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const i = r * COLS + c;
+        const p = st.plots[i];
+        if (!p) continue;
+
+        const x = FIELD_X + c * TILE;
+        const y = FIELD_Y + r * TILE;
+
+        if (p.crop && p.sick) sickSpots.push([x + 8, y - 9]);
+
+        if (p.crop) {
+          if (p.crop.giant) {
+            giants.push({ p, x, y, i });
+          } else {
+            const stage = Game.stageOf(p.crop);
+            const bounce = stage === 4 ? Math.sin(time * 2.4 + i) * 0.8 : 0;
+            Art.cropShadow(ctx, x, y);
+            ctx.drawImage(Art.cropSprite(p.crop.id, stage), x, y - 8 + bounce);
+          }
+        }
+        if (p.weed) Art.drawWeed(ctx, x, y, time + i);
+        if (p.pest) Art.drawPest(ctx, x, y, time + i);
+      }
+    }
+
+    // 栅栏上沿画在作物之后，高个子作物就不会「穿过」栏杆
+    Art.fenceFront(ctx);
+
+    // 巨型作物最后画，压在最上面
+    giants.forEach(({ p, x, y, i }) => {
+      const stage = Game.stageOf(p.crop);
+      const bounce = stage === 4 ? Math.sin(time * 2.4 + i) * 0.8 : 0;
+      const sprite = Art.cropSprite(p.crop.id, stage, GIANT_SCALE);
+      Art.E(ctx, x + 8, y + 15, sprite.width * 0.38, 4, 'rgba(0,0,0,0.16)');
+      ctx.drawImage(sprite, x + 8 - sprite.width / 2, y + 16 - sprite.height + bounce);
+    });
+
+    // 生病的作物头顶冒紫气泡
+    sickSpots.forEach(([bx, by]) => Art.drawSickBubble(ctx, bx, by, time));
+
+    // 高亮鼠标指着的那一格
+    if (hoverIndex >= 0 && hoverIndex < st.plots.length) {
+      const hx = FIELD_X + (hoverIndex % COLS) * TILE;
+      const hy = FIELD_Y + Math.floor(hoverIndex / COLS) * TILE;
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(hx, hy, TILE, 1);
+      ctx.fillRect(hx, hy + TILE - 1, TILE, 1);
+      ctx.fillRect(hx, hy, 1, TILE);
+      ctx.fillRect(hx + TILE - 1, hy, 1, TILE);
+    }
+
+    // 小动物
+    chickens.forEach((c, i) => {
+      const info = Game.state.coop.chickens[i];
+      Art.drawChicken(ctx, c.x, c.y, c.dir, c.t, c.moving, info && info.super);
+    });
+    butterflies.forEach((b) => { if (b.visible) Art.drawButterfly(ctx, b.x, b.y, time, b.color); });
+
+    // 鸡舍顶上冒出来的鸡蛋
+    if (Game.state.coop.eggs > 0) {
+      const cp = SCENE.coop;
+      Art.drawEggBubble(ctx, cp.x + cp.w / 2, cp.y - 2, time);
+    }
+
+    // 粒子
+    Game.fx.particles.forEach((p) => {
+      const a = 1 - p.life / p.max;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+
+    // 昼夜 + 萤火虫
+    const warm = duskWarmth();
+    if (warm > 0.01) {
+      ctx.fillStyle = 'rgba(255, 146, 86, ' + (0.22 * warm).toFixed(3) + ')';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
+    drawNight(ctx);
+    if (darkness() > 0.15) {
+      fireflies.forEach((f) => {
+        const a = 0.5 + 0.5 * Math.sin(time * 2 + f.a);
+        Art.drawFirefly(ctx, f.x, f.y, a);
+      });
+    }
+
+    // 天气
+    drawWeather(ctx);
+
+    // 钓鱼：浮标 + 咬钩提示
+    drawFishing(ctx);
+  }
+
+  /** 钓鱼时水面上的浮标和「！」提示 */
+  function drawFishing(g) {
+    const f = Game.fishing;
+    if (!f) return;
+
+    const pond = SCENE.pond;
+    const bx = pond.x + pond.w * 0.62;
+    const by = pond.y + pond.h * 0.58;
+    const bob = f.phase === 'bite' ? Math.sin(time * 22) * 2 : Math.sin(time * 2) * 1.5;
+
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.fillRect(bx, by - 26, 1, 26);
+
+    g.fillStyle = '#c9c2b0';
+    g.fillRect(bx - 1, by + bob - 4, 3, 3);
+    g.fillStyle = '#e85a3f';
+    g.fillRect(bx - 1, by + bob - 1, 3, 4);
+    g.fillStyle = '#fffbe0';
+    g.fillRect(bx - 1, by + bob - 2, 3, 1);
+
+    if (f.phase === 'bite') {
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let i = 0; i < 3; i++) {
+        const r = 4 + ((time * 26 + i * 7) % 16);
+        g.fillRect(bx - r, by + bob + 3, r * 2, 1);
+      }
+      // 「！」提示
+      g.fillStyle = '#7d2a22';
+      g.fillRect(bx - 2, by - 24, 4, 9);
+      g.fillRect(bx - 2, by - 13, 4, 3);
+      g.fillStyle = '#ffe07a';
+      g.fillRect(bx - 1, by - 23, 2, 7);
+      g.fillRect(bx - 1, by - 12, 2, 1);
+    }
+  }
+
+  /* ---------------------------------------------------------------
+   * 四、鼠标 / 手指
+   * --------------------------------------------------------------- */
+
+  function toScene(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * VIEW_W;
+    const y = (e.clientY - rect.top) / rect.height * VIEW_H;
+    return { x, y };
+  }
+
+  function plotIndexAt(x, y) {
+    const c = Math.floor((x - FIELD_X) / TILE);
+    const r = Math.floor((y - FIELD_Y) / TILE);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return -1;
+    return r * COLS + c;
+  }
+
+  function hitChicken(x, y) {
+    for (let i = 0; i < chickens.length; i++) {
+      const c = chickens[i];
+      if (Math.abs(x - c.x) < 10 && Math.abs(y - (c.y + 2)) < 10) return c;
+    }
+    return null;
+  }
+
+  function inRect(p, r, pad) {
+    pad = pad || 0;
+    return p.x > r.x - pad && p.x < r.x + r.w + pad && p.y > r.y - pad && p.y < r.y + r.h + pad;
+  }
+
+  function bindInput() {
+    canvas.addEventListener('pointermove', (e) => {
+      const p = toScene(e);
+      const idx = plotIndexAt(p.x, p.y);
+      hoverIndex = idx;
+
+      if (idx >= 0) {
+        const info = Game.plotInfo(idx);
+        if (info) UI.showTooltip(info, e.clientX, e.clientY);
+        return;
+      }
+      if (inRect(p, SCENE.coop, 6)) {
+        UI.showTooltip({ title: '鸡舍', lines: ['点一下打开：喂鸡、捡鸡蛋', '养满 7 天还能做烤鸡'] }, e.clientX, e.clientY);
+        return;
+      }
+      if (inRect(p, SCENE.pond, 2)) {
+        UI.showTooltip({ title: '池塘', lines: ['点一下打开：喂鱼、钓鱼', '钓满 10 次可以得到红宝石'] }, e.clientX, e.clientY);
+        return;
+      }
+      UI.hideTooltip();
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      hoverIndex = -1;
+      UI.hideTooltip();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const p = toScene(e);
+
+      // 钓鱼中：点哪里都算收杆
+      if (Game.fishing) { Game.clickFishing(); return; }
+
+      // 鸡舍
+      if (inRect(p, SCENE.coop, 6)) {
+        UI.openModal('coop');
+        Sound.play('click');
+        return;
+      }
+
+      // 池塘
+      if (inRect(p, SCENE.pond, 2)) {
+        UI.openModal('pond');
+        Sound.play('click');
+        return;
+      }
+
+      // 点小动物
+      const chick = hitChicken(p.x, p.y);
+      if (chick) {
+        chick.wait = 1.5;
+        chick.tx = chick.x - 18;
+        chick.ty = chick.y - 6;
+        UI.toast('咕咕咕～小鸡很喜欢你', 'good');
+        UI.floatText(chick.x, chick.y - 16, '❤', '#e86f7c');
+        Sound.play('click');
+        return;
+      }
+
+      const idx = plotIndexAt(p.x, p.y);
+      if (idx >= 0) Game.clickPlot(idx);
+    });
+  }
+
+  /* ---------------------------------------------------------------
+   * 五、主循环
+   * --------------------------------------------------------------- */
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+
+    Game.tick(dt);
+    syncChickens();
+    updateCritters(dt);
+    draw();
+
+    uiTimer += dt;
+    if (uiTimer > 0.2) {
+      uiTimer = 0;
+      UI.refresh();
+    }
+  }
+
+  function init() {
+    canvas = document.getElementById('scene');
+    ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    Game.init();
+    UI.init();
+    initCritters();
+    bindInput();
+
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  return { init };
+})();
+
+window.addEventListener('DOMContentLoaded', Main.init);
+
+</script>
+</body>
+</html>
